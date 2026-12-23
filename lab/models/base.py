@@ -1,7 +1,7 @@
 """Interfaz común para cualquier modelo."""
 
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol
 
 
@@ -15,6 +15,7 @@ class ToolCall:
 class Reply:
     text: str
     calls: tuple[ToolCall, ...] = ()
+    stats: dict = field(default_factory=dict, compare=False)  # motivo de fin y tokens
 
 
 class ModelError(Exception):

@@ -78,8 +78,35 @@ def test_parses_tool_calls(server, arguments, expected):
 
 
 def test_info(server):
-    assert OllamaModel("m:1", server.url).info() == {"model": "m:1", "digest": "abc", "ollama_version": "1.2.3"}
+    assert OllamaModel("m:1", server.url, think=False).info() == {
+        "model": "m:1", "digest": "abc", "ollama_version": "1.2.3", "think": False,
+        "options": {"temperature": 0.7, "num_ctx": 8192, "num_predict": 1024}}
     assert OllamaModel("otro", server.url).info()["digest"] == "def"
+
+
+def test_stats_are_kept(server):
+    server.routes["/api/chat"] = (200, {"message": {"content": ""}, "done_reason": "length",
+                                        "prompt_eval_count": 5, "eval_count": 9}, 0)
+    assert chat(server).stats == {"done_reason": "length", "prompt_tokens": 5, "output_tokens": 9}
+
+
+def test_unexpected_tags_shape(server):
+    server.routes["/api/tags"] = (200, [], 0)
+    with pytest.raises(ModelError, match="formato"):
+        OllamaModel("m:1", server.url).info()
+
+
+@pytest.mark.parametrize("raw", [b"HTTP/1.1 200 OK\r\nContent-Length: 99\r\n\r\n{", b"basura\r\n\r\n"])
+def test_broken_http_is_a_model_error(raw):
+    with socket.create_server(("127.0.0.1", 0)) as s:
+        def answer():
+            conn, _ = s.accept()
+            conn.recv(65536)
+            conn.sendall(raw)
+            conn.close()
+        threading.Thread(target=answer, daemon=True).start()
+        with pytest.raises(ModelError, match="ollama serve"):
+            OllamaModel("m:1", f"http://127.0.0.1:{s.getsockname()[1]}").info()
 
 
 def test_server_down():
