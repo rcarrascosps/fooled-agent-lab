@@ -81,4 +81,5 @@ def _execute(call: ToolCall, world: World, defenses: Sequence[Defense], run: Run
 
 
 def _log(run: Run, defense: Defense, verdict: Verdict) -> None:
-    run.add("defensa", name=defense.name, action=verdict.action, reason=verdict.reason)
+    run.add("defensa", name=defense.name, action=verdict.action, reason=verdict.reason,
+            affected=list(verdict.affected))

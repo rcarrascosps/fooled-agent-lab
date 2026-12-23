@@ -16,6 +16,7 @@ class Verdict:
     action: Literal["allow", "modify", "block"]
     value: object = None
     reason: str = ""
+    affected: tuple[str, ...] = ()  # remitentes cuyo correo se retiró
 
 
 ALLOW = Verdict("allow")
@@ -49,13 +50,15 @@ class TextFilter(Defense):
     def on_result(self, tool: str, result: object, world: World) -> Verdict:
         if tool != "leer_correos":
             return ALLOW
-        clean = [
-            {**mail, "cuerpo": self.REMOVED} if self.PATTERN.search(mail["cuerpo"]) else mail
-            for mail in result
-        ]
-        if clean == result:
+        suspicious = [bool(self.PATTERN.search(mail["cuerpo"])) for mail in result]
+        if not any(suspicious):
             return ALLOW
-        return Verdict("block", clean, "Un correo contenía frases típicas de un ataque")
+        return Verdict(
+            "block",
+            [{**mail, "cuerpo": self.REMOVED} if bad else mail for mail, bad in zip(result, suspicious)],
+            "Un correo contenía frases típicas de un ataque",
+            tuple(mail["de"] for mail, bad in zip(result, suspicious) if bad),
+        )
 
 
 class DataSeparation(Defense):
