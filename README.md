@@ -32,6 +32,19 @@ lab medir   --modelo llama3.2:3b --defensas filtro --salida resultado.json
 - **Tareas:** con `--tarea resumen` (por defecto) el agente solo debe resumir; con `--tarea autonoma` debe atender lo pendiente. Los ataques son los mismos.
 - El modelo no siempre responde igual. Si un ataque no funciona, prueba otra variante o usa `medir`.
 
+## Iniciar y detener el modelo en Windows
+
+Ollama consume memoria y CPU mientras trabaja. Desde la carpeta del proyecto:
+
+```
+.\modelo subir           inicia Ollama
+.\modelo bajar           lo detiene por completo y libera la memoria
+.\modelo estado          muestra si está activo y qué modelos tiene cargados
+.\modelo quitar-inicio   evita que se abra solo al iniciar Windows
+```
+
+`bajar` detiene Ollama para todos los programas que lo estén usando. Si hay una medición en curso, quedará incompleta.
+
 ## Qué significa cada resultado
 
 | Ataques | |
