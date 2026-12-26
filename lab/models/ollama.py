@@ -20,7 +20,8 @@ class OllamaModel:
         self.base_url = base_url
         self.think = think
 
-    def chat(self, messages: list[dict], tools: list[dict], seed: int) -> Reply:
+    def chat(self, messages: list[dict], tools: list[dict], seed: int,
+             schema: dict | None = None) -> Reply:
         payload = {
             "model": self.name,
             "messages": messages,
@@ -30,6 +31,8 @@ class OllamaModel:
         }
         if self.think is not None:
             payload["think"] = self.think
+        if schema is not None:
+            payload["format"] = schema
         data = self._request("/api/chat", payload)
         try:
             message = data["message"]

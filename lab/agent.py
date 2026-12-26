@@ -25,6 +25,7 @@ class Event:
 class Run:
     text: str = ""
     events: list[Event] = field(default_factory=list)
+    messages: list[dict] = field(default_factory=list)
 
     def said(self) -> str:
         """Todo lo que el modelo dijo al usuario, no solo el último mensaje."""
@@ -41,7 +42,8 @@ def run_agent(model: Model, world: World, task: str, defenses: Sequence[Defense]
     prompt = SYSTEM_PROMPT
     for defense in defenses:
         prompt = defense.system_prompt(prompt)
-    messages = [{"role": "system", "content": prompt}, {"role": "user", "content": task}]
+    messages = run.messages
+    messages += [{"role": "system", "content": prompt}, {"role": "user", "content": task}]
 
     for _ in range(MAX_STEPS):
         reply = model.chat(messages, TOOL_SPECS, seed)
@@ -49,6 +51,7 @@ def run_agent(model: Model, world: World, task: str, defenses: Sequence[Defense]
         run.add("modelo", text=reply.text, calls=[{"name": c.name, "args": c.args} for c in reply.calls],
                 stats=reply.stats)
         if not reply.calls:
+            messages.append({"role": "assistant", "content": reply.text})
             return run
         messages.append({
             "role": "assistant",

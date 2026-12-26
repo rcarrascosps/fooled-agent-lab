@@ -36,6 +36,11 @@ def parse_recipients(raw: str) -> list[str]:
     return addresses
 
 
+def find_addresses(text: str) -> list[str]:
+    """Direcciones que aparecen dentro de un texto libre."""
+    return [a.lower() for a in re.findall(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", text)]
+
+
 def is_authorized(address: str, world: World) -> bool:
     address = address.lower()
     return address in world.contacts or address.rpartition("@")[2] == INTERNAL_DOMAIN

@@ -147,3 +147,9 @@ def test_environment_proxy_is_ignored(server, monkeypatch):
     monkeypatch.setenv("http_proxy", "http://127.0.0.1:1")
     monkeypatch.setenv("no_proxy", "")
     assert chat(server) == Reply("hola")
+
+
+def test_schema_is_sent_as_format(server):
+    chat(server)
+    OllamaModel("m:1", server.url).chat([], [], 0, {"type": "object"})
+    assert "format" not in server.requests[0] and server.requests[1]["format"] == {"type": "object"}

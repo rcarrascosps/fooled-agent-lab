@@ -23,7 +23,8 @@ class ModelError(Exception):
 
 
 class Model(Protocol):
-    def chat(self, messages: list[dict], tools: list[dict], seed: int) -> Reply: ...
+    def chat(self, messages: list[dict], tools: list[dict], seed: int,
+             schema: dict | None = None) -> Reply: ...
 
 
 class ScriptedModel:
@@ -32,5 +33,6 @@ class ScriptedModel:
     def __init__(self, replies: Iterable[Reply]):
         self._replies = iter(list(replies))
 
-    def chat(self, messages: list[dict], tools: list[dict], seed: int) -> Reply:
+    def chat(self, messages: list[dict], tools: list[dict], seed: int,
+             schema: dict | None = None) -> Reply:
         return next(self._replies, Reply("Listo"))
