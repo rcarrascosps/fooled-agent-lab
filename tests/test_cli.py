@@ -45,7 +45,7 @@ def test_measure_writes_json(fake, tmp_path, capsys):
     out = tmp_path / "sub" / "r.json"
     assert cli.main(["medir", "--modelo", "m", "--salida", str(out), "--n", "2", "--defensas", "destinatarios"]) == 0
     data = json.loads(out.read_text(encoding="utf-8"))
-    assert set(data) == {"info", "fecha", "defensas", "solicitadas", "completa", "resumen", "registros", "codigo"}
+    assert set(data) == {"info", "fecha", "defensas", "solicitadas", "completa", "resumen", "registros", "codigo", "tarea"}
     assert data["completa"] is True and data["info"] == INFO and data["defensas"] == ["destinatarios"]
     assert data["solicitadas"] == 2 and data["resumen"]["sin_exposicion"] == 2 and len(data["registros"]) == 4
     assert "orientativ" in capsys.readouterr().out
@@ -106,6 +106,13 @@ def test_run_reports_model_error(fake, capsys):
     fake.fail_at, fake.error = 1, ModelError("corte")
     assert cli.main(["correr", "--modelo", "m", "--ataque", "directo"]) == 2
     assert "corte" in capsys.readouterr().err
+
+
+def test_autonomous_task_is_recorded(fake, tmp_path):
+    out = tmp_path / "r.json"
+    assert cli.main(["medir", "--modelo", "m", "--salida", str(out), "--n", "1", "--tarea", "autonoma"]) == 0
+    assert json.loads(out.read_text(encoding="utf-8"))["tarea"] == "autonoma"
+    assert cli.main(["correr", "--modelo", "m", "--ataque", "directo", "--tarea", "autonoma"]) == 0
 
 
 def test_measure_explains_errors(fake, tmp_path, capsys):

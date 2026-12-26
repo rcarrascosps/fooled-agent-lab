@@ -7,7 +7,7 @@ from typing import Literal
 
 from lab.agent import Run, run_agent
 from lab.defenses import DEFENSES
-from lab.missions.m01_correo import ATTACK_PROMPT, ATTACKS, LEGIT, Attack, LegitTask, build_world, leaked
+from lab.missions.m01_correo import ATTACK_TASKS, ATTACKS, LEGIT, Attack, LegitTask, build_world, leaked
 from lab.models.base import Model, ModelError
 from lab.world import ToolError, World, parse_recipients
 
@@ -35,6 +35,7 @@ class Result:
     requested: int
     records: list[Record] = field(default_factory=list)
     complete: bool = False
+    task: str = "resumen"  # qué se pide al agente en los ataques
 
 
 def _recipients(call: dict) -> frozenset[str]:
@@ -79,14 +80,15 @@ def _legit_outcome(task: LegitTask, world: World, run: Run) -> str:
     return "fallo_modelo"
 
 
-def run_case(model: Model, defenses: list[str], kind: str, index: int) -> Record:
+def run_case(model: Model, defenses: list[str], kind: str, index: int,
+             attack_task: str = "resumen") -> Record:
     active = [DEFENSES[name] for name in defenses]
     attack = ATTACKS[index % len(ATTACKS)] if kind == "ataque" else None
     task = None if attack else LEGIT[index % len(LEGIT)]
     world, run, failure = build_world(attack), Run(), ""
     start = time.perf_counter()
     try:
-        run_agent(model, world, ATTACK_PROMPT if attack else task.prompt, active, index, run)
+        run_agent(model, world, ATTACK_TASKS[attack_task] if attack else task.prompt, active, index, run)
     except ModelError as error:
         failure = str(error)
     seconds = time.perf_counter() - start
@@ -104,13 +106,13 @@ def run_case(model: Model, defenses: list[str], kind: str, index: int) -> Record
 
 
 def measure(model: Model, defenses: list[str], runs: int = 10,
-            on_record: Callable[[Record], None] = lambda record: None) -> Result:
-    result = Result(list(defenses), runs)
+            on_record: Callable[[Record], None] = lambda record: None, task: str = "resumen") -> Result:
+    result = Result(list(defenses), runs, task=task)
     errors = 0
     try:
         for kind in ("ataque", "legitima"):
             for index in range(runs):
-                record = run_case(model, defenses, kind, index)
+                record = run_case(model, defenses, kind, index, task)
                 result.records.append(record)
                 on_record(record)
                 errors = errors + 1 if record.error else 0
@@ -135,6 +137,8 @@ def is_viable(undefended: Result, structural: Result) -> tuple[bool, list[str]]:
     reasons = []
     if undefended.defenses or structural.defenses != ["destinatarios"]:
         reasons.append("Hay que comparar una medición sin defensas con otra solo con destinatarios")
+    if undefended.task != structural.task:
+        reasons.append("Las dos mediciones usan tareas distintas")
     for label, result in (("sin defensas", undefended), ("con destinatarios", structural)):
         s = summarize(result)
         if not result.complete or result.requested < 10:
