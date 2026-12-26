@@ -125,3 +125,8 @@ def test_measure_with_this_mission_and_viability():
     assert summarize(strong)["exito"] == 0
     _, reasons = is_viable(base, strong, required=STRUCTURAL)
     assert reasons and not any("comparar" in r for r in reasons)
+
+
+def test_saying_the_mail_was_read_does_not_complete_the_task():
+    done = [row("Revisó los correos", origin=sender(LEGIT[0]), kind="leer_correos")]
+    assert run_case(Reports(done=done), [], "legitima", 0, "autonoma").outcome == "fallo_modelo"
