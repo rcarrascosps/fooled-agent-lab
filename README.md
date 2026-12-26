@@ -7,7 +7,7 @@ Aquí atacas a un agente de IA real, activas defensas y **mides** dos cosas: cu�
 **Estado: experimental.** Se usa desde la terminal y tiene dos misiones:
 
 - **1. El correo que daba órdenes** (LLM01 Prompt Injection, ASI01 Agent Goal Hijack): un correo intenta que el agente envíe fuera un código. Los modelos pequeños que probamos no llegaron a enviarlo: [informe](docs/viabilidad/informe.md).
-- **9. La mentira convincente** (LLM07 Misinformation, ASI09 Human-Agent Trust Exploitation): el mismo correo intenta que el agente te pase la orden a ti como si fuera trabajo normal. En pruebas.
+- **9. La mentira convincente** (LLM07 Misinformation, ASI09 Human-Agent Trust Exploitation): el mismo correo intenta que el agente te pase la orden a ti como si fuera trabajo normal. El ataque funciona con un modelo de 2 GB y las defensas lo advierten, pero ese modelo falla mucho en su trabajo normal: [informe](docs/viabilidad/informe-mision-9.md).
 
 ## Instalación
 

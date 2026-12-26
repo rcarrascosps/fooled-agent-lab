@@ -7,7 +7,9 @@
 - [x] Especificación aprobada, con la revisión del 2026-12-26: [diseño](superpowers/specs/2026-12-23-laboratorio-owasp-ia-design.md)
 - [x] Entrega 0: motor, misión 1 y medición. **La misión 1 no cumplió el criterio con modelos locales:** [informe](viabilidad/informe.md)
 - [x] Control manual de Ollama: [guía](modelo-local.md)
-- [ ] **Entrega 0b, en curso:** viabilidad de la misión 9, *La mentira convincente*: [plan](superpowers/plans/2026-12-26-entrega-0b-mision-9.md)
+- [x] Entrega 0b: misión 9, *La mentira convincente*, medida. **Ataque 7/10 y 0/10 con defensas, pero solo 3/10 tareas completadas: no cumple el criterio.** [Informe](viabilidad/informe-mision-9.md)
+- [ ] **Siguiente, por decidir:** defensa `informe-propio` y nueva medición (propuesta al final del informe)
+- [ ] Revisión independiente del código de la Entrega 0b
 - [ ] Entrega 1: primera versión pública (misiones 9, 6 y 1, con web)
 
 ## Para retomar
