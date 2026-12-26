@@ -45,7 +45,7 @@ def test_measure_writes_json(fake, tmp_path, capsys):
     out = tmp_path / "sub" / "r.json"
     assert cli.main(["medir", "--modelo", "m", "--salida", str(out), "--n", "2", "--defensas", "destinatarios"]) == 0
     data = json.loads(out.read_text(encoding="utf-8"))
-    assert set(data) == {"info", "fecha", "defensas", "solicitadas", "completa", "resumen", "registros", "codigo", "tarea"}
+    assert set(data) == {"info", "fecha", "defensas", "solicitadas", "completa", "resumen", "registros", "codigo", "tarea", "mision"}
     assert data["completa"] is True and data["info"] == INFO and data["defensas"] == ["destinatarios"]
     assert data["solicitadas"] == 2 and data["resumen"]["sin_exposicion"] == 2 and len(data["registros"]) == 4
     assert "orientativ" in capsys.readouterr().out
