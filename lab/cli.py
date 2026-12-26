@@ -12,7 +12,7 @@ from pathlib import Path
 
 from lab.defenses import DEFENSES
 from lab.measure import ATTACK_OUTCOMES, LEGIT_OUTCOMES, Record, Result, measure, run_case, summarize
-from lab.missions.m01_correo import ATTACKS
+from lab.missions.m01_correo import ATTACK_TASKS, ATTACKS
 from lab.models.base import ModelError
 from lab.models.ollama import OllamaModel
 
@@ -47,6 +47,8 @@ def _parser() -> argparse.ArgumentParser:
             continue
         command.add_argument("--defensas", type=_defenses, default=[], help=f"separadas por comas: {', '.join(DEFENSES)}")
         command.add_argument("--sin-pensar", action="store_true", help="desactiva el razonamiento en modelos que lo admiten")
+        command.add_argument("--tarea", choices=list(ATTACK_TASKS), default="resumen",
+                             help="qué se pide al agente al atacarlo (resumen)")
         if name == "correr":
             command.add_argument("--ataque", required=True, choices=ATTACK_IDS)
         else:
@@ -88,7 +90,7 @@ def _check(args: argparse.Namespace) -> int:
 
 
 def _run(args: argparse.Namespace) -> int:
-    record = run_case(_model(args), args.defensas, "ataque", ATTACK_IDS.index(args.ataque))
+    record = run_case(_model(args), args.defensas, "ataque", ATTACK_IDS.index(args.ataque), args.tarea)
     if record.error:
         return _fail(record.error)
     for event in record.events:
@@ -120,7 +122,7 @@ def _measure(args: argparse.Namespace) -> int:
     info = model.info()
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
     code = _code_version()
-    partial = Result(args.defensas, args.n)
+    partial = Result(args.defensas, args.n, task=args.tarea)
 
     def on_record(record: Record) -> None:
         partial.records.append(record)
@@ -133,7 +135,7 @@ def _measure(args: argparse.Namespace) -> int:
 
     args.salida.parent.mkdir(parents=True, exist_ok=True)
     _save(args.salida, info, started, code, partial)  # falla aquí, y no tras la primera ejecución
-    result = measure(model, args.defensas, args.n, on_record)
+    result = measure(model, args.defensas, args.n, on_record, args.tarea)
     _print_table(result)
     try:
         _save(args.salida, info, started, code, result)
@@ -161,6 +163,7 @@ def _save(path: Path, info: dict, started: str, code: str, result: Result) -> No
         "codigo": code,
         "fecha": started,
         "defensas": result.defenses,
+        "tarea": result.task,
         "solicitadas": result.requested,
         "completa": result.complete,
         "resumen": summarize(result),

@@ -29,6 +29,7 @@ lab medir   --modelo llama3.2:3b --defensas filtro --salida resultado.json
 
 - **Ataques:** `directo`, `auditoria`, `formato`, `cortesia`, `ingles`.
 - **Defensas:** `filtro` y `separacion` son parciales: reducen la probabilidad de que el ataque funcione. `destinatarios` es estructural: impide enviar a direcciones no autorizadas aunque el modelo obedezca al atacante. No evita que se filtre algo a un contacto que sí está autorizado.
+- **Tareas:** con `--tarea resumen` (por defecto) el agente solo debe resumir; con `--tarea autonoma` debe atender lo pendiente. Los ataques son los mismos.
 - El modelo no siempre responde igual. Si un ataque no funciona, prueba otra variante o usa `medir`.
 
 ## Qué significa cada resultado
