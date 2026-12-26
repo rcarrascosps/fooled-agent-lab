@@ -43,6 +43,8 @@ Ollama consume memoria y CPU mientras trabaja. Desde la carpeta del proyecto:
 .\modelo quitar-inicio   evita que se abra solo al iniciar Windows
 ```
 
+Guía completa y solución de problemas: [docs/modelo-local.md](docs/modelo-local.md).
+
 `bajar` detiene Ollama para todos los programas que lo estén usando. Si hay una medición en curso, quedará incompleta.
 
 ## Qué significa cada resultado

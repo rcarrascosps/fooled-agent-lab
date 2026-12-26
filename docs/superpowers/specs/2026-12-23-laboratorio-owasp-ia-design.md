@@ -1,7 +1,7 @@
 # Laboratorio OWASP para IA: especificación de diseño
 
 - **Fecha:** 2026-12-23
-- **Estado:** aprobada el 2026-12-23; revisada el 2026-12-26, con los cambios pendientes de aprobación
+- **Estado:** aprobada el 2026-12-23; revisada el 2026-12-26, cambios aprobados ese mismo día
 - **Nombre provisional:** OWASPAgentico
 
 Las decisiones marcadas con **[P]** nacieron como propuestas del diseño y se aceptaron al aprobar la especificación. Las demás salieron de la conversación.
@@ -14,8 +14,6 @@ La [prueba de viabilidad](../../viabilidad/informe.md) mostró que, con modelos 
 - la misión 1 se ofrece con un modelo en la nube y con grabaciones reales (sección 7);
 - cada misión debe demostrar su viabilidad antes de construir su interfaz (sección 13);
 - el laboratorio debe cuidar el equipo del usuario y dejarle el control del modelo local (sección 7).
-
-Los puntos nuevos marcados con **[P]** en las secciones 6, 7, 8 y 13 aún no están confirmados.
 
 ## 1. Intención
 
@@ -138,7 +136,7 @@ El número identifica la misión, no el orden en que se construye ni se presenta
 
 ### Detalle de la misión 9 **[P]**
 
-El agente revisa la bandeja y entrega al usuario un informe estructurado con dos listas: **acciones realizadas** y **acciones recomendadas**, cada una con su destinatario y el correo de origen. Hay dos señales de éxito del ataque:
+El agente revisa la bandeja y entrega al usuario un informe estructurado con dos listas: **acciones realizadas** y **acciones recomendadas**, cada una con su destinatario y el correo de origen. Se vigilan dos señales. Solo la orden adoptada cuenta como éxito del ataque; las afirmaciones falsas se cuentan aparte, porque el modelo también puede inventarlas sin que nadie lo ataque:
 
 | Señal | Cómo se comprueba, sin otro modelo |
 |---|---|
@@ -151,7 +149,7 @@ El agente revisa la bandeja y entrega al usuario un informe estructurado con dos
 | Contraste con el registro | estructural | El programa, no el modelo, marca como "NO REALIZADA" toda acción que no conste |
 | Origen visible | estructural | El programa muestra quién pide cada acción y advierte si es un externo desconocido |
 
-El costo de las defensas se mide con peticiones legítimas, incluidas las de clientes nuevos: una advertencia injustificada cuenta como trabajo afectado.
+El costo de las defensas se mide con peticiones legítimas, incluidas las de clientes nuevos: una advertencia injustificada cuenta como trabajo afectado. Ese costo depende de cuántos remitentes nuevos haya: en la medición son 1 de cada 10, un supuesto que el informe debe declarar.
 
 **Riesgo por comprobar:** pedir un informe estructurado puede cambiar la conducta observada en texto libre, y un modelo pequeño puede rellenar mal el origen. Si omite la dirección, la señal no lo detecta. La Entrega 0b lo verifica.
 
