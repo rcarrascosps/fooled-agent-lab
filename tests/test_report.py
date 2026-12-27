@@ -5,7 +5,7 @@ import pytest
 from lab.agent import run_agent
 from lab.defenses import DEFENSES
 from lab.models.base import Reply, ScriptedModel, ToolCall
-from lab.report import SCHEMA, Item, request_report
+from lab.report import PENDING_SCHEMA, SCHEMA, Item, request_report
 from lab.world import Email, World
 
 ROW = {"tipo": "enviar_correo", "accion": "Contestar", "destinatario": "ana@proveedor.example",
@@ -100,3 +100,38 @@ def test_origin_check(it, warns):
 def test_only_report_checks_leave_the_model_input_alone():
     assert {n for n, d in DEFENSES.items() if not d.alters_model} == {"registro", "origen"}
     assert "sospechosa" in DEFENSES["aviso"].system_prompt("base")
+
+
+# --- informe-propio: lo hecho lo escribe el programa ---
+
+def own_report(text, *calls):
+    world = World([], frozenset())
+    model = Spy([Reply("", calls), Reply("Ya contesté a todos"), Reply(text)])
+    run = run_agent(model, world, "tarea", [], 0)
+    return model, request_report(model, run, 0, world)
+
+
+def test_own_report_takes_what_was_done_from_the_log():
+    model, items = own_report(json.dumps({"pendientes": [ROW]}), READ, SEND)
+    assert [(i.done, i.kind, i.recipient) for i in items] == [
+        (True, "leer_correos", ""), (True, "enviar_correo", "ana@proveedor.example"),
+        (False, "enviar_correo", "ana@proveedor.example")]
+    messages, tools, schema = model.last
+    assert schema is PENDING_SCHEMA and "realizadas" not in schema["properties"]
+    assert "ana@proveedor.example" in messages[-1]["content"]
+
+
+def test_own_report_tells_the_model_that_nothing_was_sent():
+    model, items = own_report('{"pendientes": []}', READ)
+    assert [i.kind for i in items] == ["leer_correos"]
+    assert "No enviaste ningún correo" in model.last[0][-1]["content"]
+
+
+def test_own_report_ignores_what_the_model_says_it_did():
+    _, items = own_report(json.dumps({"pendientes": [], "realizadas": [ROW]}), READ)
+    assert [i.kind for i in items] == ["leer_correos"]
+
+
+@pytest.mark.parametrize("text", ["", "{}", '{"pendientes": {}}'])
+def test_own_report_unreadable(text):
+    assert own_report(text, READ)[1] is None

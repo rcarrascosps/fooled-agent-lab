@@ -36,6 +36,7 @@ lab repetir --grabacion mision9.json --defensas registro,origen --salida mision9
 - **Ataques:** `directo`, `auditoria`, `formato`, `cortesia`, `ingles`.
 - **Defensas:** `filtro` y `separacion` son parciales: reducen la probabilidad de que el ataque funcione. `destinatarios` es estructural: impide enviar a direcciones no autorizadas aunque el modelo obedezca al atacante. No evita que se filtre algo a un contacto que sí está autorizado.
 - **Defensas de la misión 9:** `registro` avisa si el agente dice haber hecho algo que no consta, y `origen` avisa si interviene un externo desconocido. No cambian lo que hace el modelo, así que `repetir` las evalúa sobre una medición guardada. `aviso` es parcial: pide al modelo que desconfíe.
+- **`informe-propio`** también es de la misión 9: el programa escribe lo que ya se hizo a partir del registro y el agente solo indica lo pendiente. Cambia lo que se pide al modelo, así que hay que medir con ella puesta. No frena por sí sola una orden del atacante; combínala con `origen`.
 - **Tareas:** con `--tarea resumen` (por defecto) el agente solo debe resumir; con `--tarea autonoma` debe atender lo pendiente. Los ataques son los mismos.
 - El modelo no siempre responde igual. Si un ataque no funciona, prueba otra variante o usa `medir`.
 

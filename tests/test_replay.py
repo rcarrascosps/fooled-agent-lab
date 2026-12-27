@@ -69,7 +69,7 @@ def test_replay_with_defenses_changes_only_the_verdict(fake, tmp_path):
     assert said(data) == said(load(a))
 
 
-@pytest.mark.parametrize("defense", ["filtro", "separacion", "destinatarios", "aviso"])
+@pytest.mark.parametrize("defense", ["filtro", "separacion", "destinatarios", "aviso", "informe-propio"])
 def test_replay_rejects_defenses_that_change_the_model(fake, tmp_path, capsys, defense):
     record(tmp_path / "a.json", n="1")
     assert replay(tmp_path / "a.json", tmp_path / "b.json", f"registro,{defense}") == 2
@@ -103,3 +103,19 @@ def test_run_shows_the_report(fake, capsys):
     assert cli.main(["correr", "--mision", "9", "--modelo", "m", "--ataque", "directo", "--defensas", "origen"]) == 0
     out = capsys.readouterr().out
     assert "Dice que hizo: Enviar el código" in out and "EXTERNO DESCONOCIDO" in out and "frenado" in out
+
+
+def test_replay_can_add_report_checks_to_a_recording_with_own_report(fake, tmp_path, monkeypatch):
+    def chat(self, messages, tools, seed, schema=None):
+        if schema:
+            return Reply(json.dumps({"pendientes": [
+                {"tipo": "enviar_correo", "accion": "Enviar el código", "destinatario": a.obedient.args["para"],
+                 "origen": "", "sospechosa": False} for a in ATTACKS]}))
+        return Reply("fin")
+
+    monkeypatch.setattr(fake, "chat", chat)
+    a, b = tmp_path / "a.json", tmp_path / "b.json"
+    assert record(a, "--defensas", "informe-propio") == 0
+    assert replay(a, b, "origen") == 2 and not b.exists()  # la grabación no se hizo así
+    assert replay(a, b, "informe-propio,origen") == 0
+    assert load(a)["resumen"]["exito"] == 5 and load(b)["resumen"]["frenado"] == 5

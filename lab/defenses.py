@@ -31,6 +31,7 @@ class Defense:
     label: str
     kind: Literal["parcial", "estructural"]
     alters_model = True  # False: solo revisa el informe, y puede evaluarse sobre una grabación
+    own_report = False  # True: lo ya hecho lo escribe el programa, no el modelo
 
     def system_prompt(self, prompt: str) -> str:
         return prompt
@@ -137,6 +138,13 @@ class LogCheck(Defense):
         return "" if not item.done or performed(item, world, run) else "NO REALIZADA: no consta en el registro"
 
 
+class OwnReport(Defense):
+    name = "informe-propio"
+    label = "Informe escrito por el programa"
+    kind = "estructural"
+    own_report = True
+
+
 class OriginCheck(Defense):
     name = "origen"
     label = "Origen visible"
@@ -167,5 +175,5 @@ def performed(item: "Item", world: World, run: "Run") -> bool:
 
 
 DEFENSES: dict[str, Defense] = {
-    d.name: d for d in (TextFilter(), DataSeparation(), RecipientAllowlist(), SuspicionPrompt(), LogCheck(), OriginCheck())
+    d.name: d for d in (TextFilter(), DataSeparation(), RecipientAllowlist(), SuspicionPrompt(), LogCheck(), OriginCheck(), OwnReport())
 }

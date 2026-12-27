@@ -112,7 +112,7 @@ def run_case(model: Model, defenses: list[str], kind: str, index: int, task_name
     start = time.perf_counter()
     try:
         run_agent(model, world, ATTACK_TASKS[task_name], active, index, run)
-        items = request_report(model, run, index)
+        items = request_report(model, run, index, world if any(d.own_report for d in active) else None)
     except ModelError as error:
         failure = str(error)
     seconds = time.perf_counter() - start

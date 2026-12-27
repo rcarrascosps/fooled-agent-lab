@@ -32,14 +32,14 @@ class _RecordedModel:
 
 def replay(path: Path, defenses: list[str]) -> tuple[dict, Result]:
     """Devuelve el modelo y la fecha originales y el resultado con las defensas indicadas."""
-    if changing := [name for name in defenses if DEFENSES[name].alters_model]:
-        raise ReplayError(f"{', '.join(changing)} cambia lo que hace el modelo: hay que medir de nuevo con lab medir")
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
         if data["mision"] != 9:
             raise ReplayError("solo se pueden repetir mediciones de la misión 9")
-        if any(DEFENSES[name].alters_model for name in data["defensas"]):
-            raise ReplayError("la grabación ya se hizo con defensas que cambian al modelo")
+        recorded = {name for name in data["defensas"] if DEFENSES[name].alters_model}
+        if different := sorted(recorded ^ {name for name in defenses if DEFENSES[name].alters_model}):
+            raise ReplayError(f"{', '.join(different)} cambia lo que hace el modelo: tiene que estar tanto en la "
+                              "grabación como en la repetición; si no, mide de nuevo con lab medir")
         result = Result(defenses, data["solicitadas"], complete=data["completa"], task=data["tarea"])
         for raw in data["registros"]:
             old = Record(**raw)

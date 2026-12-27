@@ -61,7 +61,7 @@ def _parser() -> argparse.ArgumentParser:
     command = commands.add_parser("repetir", help="evalúa defensas sobre una medición guardada, sin usar el modelo",
                                   description="Evalúa defensas sobre una medición guardada de la misión 9")
     command.add_argument("--grabacion", required=True, type=Path, help="JSON creado con lab medir --mision 9")
-    command.add_argument("--defensas", type=_defenses, default=[], help="registro, origen")
+    command.add_argument("--defensas", type=_defenses, default=[], help="registro, origen; y las que ya cambiaron al modelo al grabar")
     command.add_argument("--salida", required=True, type=Path, help="archivo JSON nuevo")
     return parser
 
