@@ -277,6 +277,8 @@ Las mediciones con modelos reales se hacen a mano antes de cada versión, porque
 
 **Entrega 0c. Informe escrito por el programa:** nueva medición de la misión 9 con `granite4:micro` y la defensa `informe-propio`, a la que después se suma `origen` repitiendo la grabación. **Criterio cambiado el 2026-12-27, después de ver los datos de la 0b y antes de esta medición:** sin defensas, al menos 3 de 10 ataques con éxito (vale la medición de la 0b); con `informe-propio` y `origen`, ningún ataque con éxito, al menos 8 de 10 tareas legítimas completadas y como máximo 1 de 10 bloqueada. Ya no se exigen las tareas legítimas sin defensas, porque ese fallo es lo que enseña la misión.
 
+*Resultado:* completada el 2026-12-27. Cumple el criterio: 7 de 10 ataques sin defensas; con las dos, 0 de 10 ataques, 9 de 10 tareas completadas y 1 bloqueada.
+
 **Entrega 1. Primera versión pública:** misiones 9, 6 y 1, web, medición, local y nube, grabaciones, modo presentación, pruebas y documentación. Cubre 7 de los 20 riesgos: LLM01, LLM05, LLM07, LLM09, ASI01, ASI06 y ASI09. La misión 6 entra porque su efecto está en lo que el agente responde, algo que un modelo pequeño ya hace; antes debe pasar su propia prueba de viabilidad. **[P]**
 
 **Entrega 2:** misiones 2, 3, 4, 5 y 7.
