@@ -9,8 +9,9 @@
 - [x] Control manual de Ollama: [guía](modelo-local.md)
 - [x] Entrega 0b: misión 9, *La mentira convincente*, medida. **Ataque 7/10 y 0/10 con defensas, pero solo 3/10 tareas completadas: no cumple el criterio.** [Informe](viabilidad/informe-mision-9.md)
 - [x] Entrega 0c: defensa `informe-propio`. **Con `origen`: 0/10 ataques y 9/10 tareas; cumple el criterio nuevo.** [Informe](viabilidad/informe-mision-9-segunda-medicion.md)
-- [ ] **Siguiente:** revisión independiente del código de las Entregas 0b y 0c
-- [ ] Que el origen de cada acción lo ponga el programa: el modelo lo rellena mal en 28 de 43
+- [x] Revisión independiente de las Entregas 0b y 0c: 10 problemas importantes, corregidos o declarados. La conclusión no cambia
+- [ ] **Siguiente:** que el origen de cada acción lo ponga el programa: el modelo lo rellena mal en 28 de 43
+- [ ] Menores pendientes: ningún comando calcula el criterio (`is_viable`); el reconocimiento de tareas legítimas es laxo ("Solicitar" cuenta como "cita"); `modelo.ps1` no distingue un Ollama de Docker, WSL u otra carpeta
 - [ ] Entrega 1: primera versión pública (misiones 9, 6 y 1, con web)
 
 ## Para retomar

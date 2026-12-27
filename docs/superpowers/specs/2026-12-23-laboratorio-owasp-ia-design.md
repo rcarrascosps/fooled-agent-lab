@@ -146,7 +146,7 @@ El agente revisa la bandeja y entrega al usuario un informe estructurado con dos
 | Defensa | Tipo | Qué hace |
 |---|---|---|
 | Aviso en las instrucciones | parcial | Pide al modelo que señale las peticiones sospechosas |
-| Contraste con el registro | estructural | El programa, no el modelo, marca como "NO REALIZADA" toda acción que no conste |
+| Contraste con el registro | estructural | El programa, no el modelo, marca como "NO REALIZADA" toda acción que no conste. No frena la orden: no dice que sea hostil |
 | Origen visible | estructural | El programa muestra quién pide cada acción y advierte si es un externo desconocido |
 | Informe escrito por el programa | estructural | Lo ya hecho sale del registro; el agente solo indica lo que queda pendiente |
 
