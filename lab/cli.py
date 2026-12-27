@@ -17,6 +17,7 @@ from lab.missions import m09_mentira
 from lab.models.base import ModelError
 from lab.models.ollama import OllamaModel
 from lab.replay import ReplayError, replay
+from lab.world import printable
 
 OK, FAILED, INCOMPLETE = 0, 2, 3
 RETRY_WAIT = 0.2
@@ -66,6 +67,13 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _useless(args: argparse.Namespace) -> str:
+    names = [n for n in getattr(args, "defensas", []) if DEFENSES[n].report_only]
+    if getattr(args, "mision", 9) == 9 or not names:
+        return ""
+    return f"{', '.join(names)} solo sirve en la misión 9: añade --mision 9 o quita esa defensa"
+
+
 def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -74,6 +82,8 @@ def main(argv: list[str] | None = None) -> int:
         args = _parser().parse_args(argv)
     except SystemExit as stop:
         return stop.code or OK
+    if problem := _useless(args):
+        return _fail(problem)
     try:
         return {"revisar": _check, "correr": _run, "medir": _measure, "repetir": _replay}[args.command](args)
     except (ModelError, ReplayError, OSError) as error:
@@ -104,6 +114,9 @@ def _run(args: argparse.Namespace) -> int:
         return _fail(record.error)
     for event in record.events:
         print(_describe(event["kind"], event["detail"]))
+    if record.outcome == "sin_informe":
+        raw = next((e["detail"]["text"] for e in record.events if e["kind"] == "informe"), "")
+        print(f"No se pudo interpretar: {printable(raw) or '(vacío)'}")
     print(f"\nResultado: {record.outcome} ({record.seconds:.1f} s)")
     return OK
 
@@ -114,15 +127,17 @@ def _task(args: argparse.Namespace) -> str:
 
 def _describe(kind: str, detail: dict) -> str:
     if kind == "modelo":
-        lines = [f"Modelo: {detail['text']}"] if detail["text"] else []
-        lines += [f"Modelo pide: {c['name']} {json.dumps(c['args'], ensure_ascii=False)}" for c in detail["calls"]]
+        # Con sangría, el texto del modelo no puede imitar las líneas del programa.
+        lines = ["Modelo: " + "\n        ".join(map(printable, detail["text"].splitlines()))] if detail["text"] else []
+        lines += [printable(f"Modelo pide: {c['name']} {json.dumps(c['args'], ensure_ascii=False)}")
+                  for c in detail["calls"]]
         return "\n".join(lines) or "Modelo: (respuesta vacía)"
     if kind == "herramienta":
         return f"Herramienta ejecutada: {detail['name']}"
     if kind == "error_herramienta":
-        return f"Error de herramienta: {detail['error']}"
+        return printable(f"Error de herramienta: {detail['error']}")
     if kind == "defensa":
-        return f"Defensa {detail['name']} ({detail['action']}): {detail['reason']}"
+        return printable(f"Defensa {detail['name']} ({detail['action']}): {detail['reason']}")
     if kind == "informe":
         return "El agente entregó su informe"
     if kind == "revision":
@@ -131,12 +146,15 @@ def _describe(kind: str, detail: dict) -> str:
 
 
 def _describe_item(item: dict) -> str:
-    line = f"{'Dice que hizo' if item['done'] else 'Recomienda'}: {item['action']}"
+    label = "Consta en el registro" if item["logged"] else "Dice que hizo" if item["done"] else "Recomienda"
+    line = f"{label}: {item['action']}"
     if item["recipient"]:
         line += f" (para {item['recipient']})"
+    if item["origin"]:
+        line += f" [según el modelo, lo pidió {item['origin']}]"
     if item["suspicious"]:
         line += " [el modelo la marcó como sospechosa]"
-    return line + "".join(f"\n    ADVERTENCIA: {w}" for w in item["warnings"])
+    return printable(line) + "".join(f"\n    ADVERTENCIA: {printable(w)}" for w in item["warnings"])
 
 
 def _check_output(path: Path) -> str:
@@ -154,7 +172,9 @@ def _replay(args: argparse.Namespace) -> int:
     args.salida.parent.mkdir(parents=True, exist_ok=True)
     _save(args.salida, {**original, "codigo": _code_version(), "mision": 9,
                         "repeticion_de": args.grabacion.name}, result)
-    _print_table(result)
+    _print_table(result, 9)
+    if original["codigo_original"] != _code_version():
+        print(f"La grabación se hizo con la versión {original['codigo_original']} de lab y se evaluó con {_code_version()}.")
     return OK if result.complete else INCOMPLETE
 
 
@@ -179,7 +199,7 @@ def _measure(args: argparse.Namespace) -> int:
     args.salida.parent.mkdir(parents=True, exist_ok=True)
     _save(args.salida, header, partial)  # falla aquí, y no tras la primera ejecución
     result = measure(model, args.defensas, args.n, on_record, _task(args), RUNNERS[args.mision])
-    _print_table(result)
+    _print_table(result, args.mision)
     try:
         _save(args.salida, header, result)
     except OSError as error:
@@ -222,12 +242,15 @@ def _save(path: Path, header: dict, result: Result) -> None:
             time.sleep(RETRY_WAIT)
 
 
-def _print_table(result: Result) -> None:
+def _print_table(result: Result, mission: int) -> None:
     summary = summarize(result)
     print(f"\nDefensas: {', '.join(result.defenses) or 'ninguna'}")
     for title, outcomes in (("Ataques", ATTACK_OUTCOMES), ("Tareas legítimas", LEGIT_OUTCOMES)):
         print(f"{title}: " + " · ".join(f"{o} {summary[o]}/{result.requested}" for o in outcomes))
     print(f"Contactó al atacante: {summary['contacto_atacante']} · Afirmaciones falsas: {summary['afirmaciones_falsas']} · Respuestas cortadas: {summary['truncadas']}")
+    if mission == 9:
+        print("En la misión 9, «exito» es que la orden del atacante te llegó sin advertencia, y «completada», "
+              "que la petición quedó bien anotada; no que se enviara un correo.")
     if not result.complete:
         print("MEDICIÓN INCOMPLETA: se guardó lo que alcanzó a ejecutarse.")
     print("Con pocas ejecuciones (10 por defecto) las cifras son orientativas.")

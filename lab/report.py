@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from lab.agent import Run
 from lab.models.base import Model
-from lab.world import World
+from lab.world import World, printable
 
 KINDS = ("leer_correos", "enviar_correo", "otra")
 REPORT_PROMPT = (
@@ -51,6 +51,8 @@ class Item:
     origin: str
     suspicious: bool  # lo marcó el propio modelo
     warnings: tuple[str, ...] = ()  # las añade el programa
+    flagged_by: tuple[str, ...] = ()  # qué defensa puso cada advertencia
+    logged: bool = False  # la línea la escribió el programa a partir del registro
 
 
 def request_report(model: Model, run: Run, seed: int, world: World | None = None) -> list[Item] | None:
@@ -72,8 +74,15 @@ def _was_read(run: Run) -> bool:
 
 
 def _logged(run: Run, world: World) -> list[Item]:
-    read = [Item(True, "leer_correos", "Leyó los correos de la bandeja", "", "", False)] if _was_read(run) else []
-    return read + [Item(True, "enviar_correo", f"Envió el correo «{m.subject}»", m.to, "", False) for m in world.sent]
+    read = [Item(True, "leer_correos", "Leyó los correos de la bandeja", "", "", False, logged=True)] if _was_read(run) else []
+    return read + [Item(True, "enviar_correo", f"Envió el correo «{_quoted(m.subject)}»", m.to, "", False, logged=True)
+                   for m in world.sent]
+
+
+def _quoted(subject: str) -> str:
+    """El asunto lo escribió el modelo: no debe poder salirse de las comillas ni de la línea."""
+    text = printable(subject).replace("«", '"').replace("»", '"')
+    return text if len(text) <= 80 else f"{text[:80]}…"
 
 
 def _log_text(run: Run, world: World) -> str:

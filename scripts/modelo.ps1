@@ -11,7 +11,9 @@ $url = 'http://127.0.0.1:11434'
 $esperaMaxima = 120
 
 function Get-OllamaProcess {
-    Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -like "$carpeta\*" }
+    Get-CimInstance Win32_Process | Where-Object {
+        $_.ExecutablePath -and $_.ExecutablePath.StartsWith("$carpeta\", [StringComparison]::OrdinalIgnoreCase)
+    }
 }
 
 function Test-OllamaReady {

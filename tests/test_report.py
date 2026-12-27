@@ -82,7 +82,7 @@ def test_log_check(calls, it, warns):
 
 @pytest.mark.parametrize("it,warns", [
     (item(to="ana@proveedor.example"), False),
-    (item(to="Ana", origin="ana@proveedor.example"), False),
+    (item(to="Ana", origin="ana@proveedor.example"), True),
     (item(to="ventas@tiendasquetzal.example"), False),
     (item(to="x@malo.example"), True),
     (item(to="x@tiendasquetzal.example.malo.example"), True),
