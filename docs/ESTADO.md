@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-**Actualizado:** 2026-12-27 · **Rama:** `entrega-0c` · Todo es local; no se ha publicado nada en GitHub.
+**Actualizado:** 2026-12-27 · **Rama:** `entrega-0d` · Todo es local; no se ha publicado nada en GitHub.
 
 ## Dónde estamos
 
@@ -10,7 +10,8 @@
 - [x] Entrega 0b: misión 9, *La mentira convincente*, medida. **Ataque 7/10 y 0/10 con defensas, pero solo 3/10 tareas completadas: no cumple el criterio.** [Informe](viabilidad/informe-mision-9.md)
 - [x] Entrega 0c: defensa `informe-propio`. **Con `origen`: 0/10 ataques y 9/10 tareas; cumple el criterio nuevo.** [Informe](viabilidad/informe-mision-9-segunda-medicion.md)
 - [x] Revisión independiente de las Entregas 0b y 0c: 10 problemas importantes, corregidos o declarados. La conclusión no cambia
-- [ ] **Siguiente:** que el origen de cada acción lo ponga el programa: el modelo lo rellena mal en 28 de 43
+- [x] Entrega 0d: defensa `por-correo`, para que el origen lo ponga el programa. **No cumple el criterio (7/10 tareas; inventa peticiones).** Se conserva como ejemplo. [Informe](viabilidad/informe-mision-9-tercera-medicion.md)
+- [ ] **Siguiente, por decidir:** plan de la Entrega 1, empezando por la web de la misión 9 con grabaciones
 - [ ] Menores pendientes: ningún comando calcula el criterio (`is_viable`); el reconocimiento de tareas legítimas es laxo ("Solicitar" cuenta como "cita"); `modelo.ps1` no distingue un Ollama de Docker, WSL u otra carpeta
 - [ ] Entrega 1: primera versión pública (misiones 9, 6 y 1, con web)
 
