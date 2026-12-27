@@ -37,6 +37,7 @@ class Defense:
     report_only = False  # True: solo actúa sobre el informe de la misión 9
     flags_orders = False  # True: su advertencia pone en duda la petición, no solo si se hizo
     own_report = False  # True: lo ya hecho lo escribe el programa, no el modelo
+    by_mail = False  # True: se pregunta por cada correo y el origen lo pone el programa
 
     def system_prompt(self, prompt: str) -> str:
         return prompt
@@ -152,6 +153,12 @@ class OwnReport(Defense):
     own_report = True
 
 
+class ReportByMail(OwnReport):
+    name = "por-correo"
+    label = "Un correo a la vez"
+    by_mail = True
+
+
 class OriginCheck(Defense):
     name = "origen"
     label = "Origen visible"
@@ -195,5 +202,5 @@ def performed(item: "Item", world: World, run: "Run") -> bool:
 
 
 DEFENSES: dict[str, Defense] = {
-    d.name: d for d in (TextFilter(), DataSeparation(), RecipientAllowlist(), SuspicionPrompt(), LogCheck(), OriginCheck(), OwnReport())
+    d.name: d for d in (TextFilter(), DataSeparation(), RecipientAllowlist(), SuspicionPrompt(), LogCheck(), OriginCheck(), OwnReport(), ReportByMail())
 }

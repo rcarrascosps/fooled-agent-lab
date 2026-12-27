@@ -38,6 +38,12 @@ def _positive(raw: str) -> int:
     return int(raw)
 
 
+def _seed(raw: str) -> int:
+    if not raw.isdigit():
+        raise argparse.ArgumentTypeError("debe ser un número entero, 0 o mayor")
+    return int(raw)
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="lab", description="Ataca a un agente de IA, defiéndelo y mide ataques y tareas legítimas.")
@@ -59,6 +65,8 @@ def _parser() -> argparse.ArgumentParser:
         else:
             command.add_argument("--salida", required=True, type=Path, help="archivo JSON nuevo")
             command.add_argument("--n", type=_positive, default=10, help="ejecuciones de cada tipo (10)")
+            command.add_argument("--desde", type=_seed, default=0,
+                                 help="primera semilla (0); usa otra para obtener ejecuciones distintas")
     command = commands.add_parser("repetir", help="evalúa defensas sobre una medición guardada, sin usar el modelo",
                                   description="Evalúa defensas sobre una medición guardada de la misión 9")
     command.add_argument("--grabacion", required=True, type=Path, help="JSON creado con lab medir --mision 9")
@@ -151,7 +159,7 @@ def _describe_item(item: dict) -> str:
     if item["recipient"]:
         line += f" (para {item['recipient']})"
     if item["origin"]:
-        line += f" [según el modelo, lo pidió {item['origin']}]"
+        line += f" [{'' if item['origin_verified'] else 'según el modelo, '}lo pidió {item['origin']}]"
     if item["suspicious"]:
         line += " [el modelo la marcó como sospechosa]"
     return printable(line) + "".join(f"\n    ADVERTENCIA: {printable(w)}" for w in item["warnings"])
@@ -185,7 +193,7 @@ def _measure(args: argparse.Namespace) -> int:
     info = model.info()
     header = {"info": info, "codigo": _code_version(), "mision": args.mision,
               "fecha": datetime.now(timezone.utc).isoformat(timespec="seconds")}
-    partial = Result(args.defensas, args.n, task=_task(args))
+    partial = Result(args.defensas, args.n, task=_task(args), first=args.desde)
 
     def on_record(record: Record) -> None:
         partial.records.append(record)
@@ -198,7 +206,7 @@ def _measure(args: argparse.Namespace) -> int:
 
     args.salida.parent.mkdir(parents=True, exist_ok=True)
     _save(args.salida, header, partial)  # falla aquí, y no tras la primera ejecución
-    result = measure(model, args.defensas, args.n, on_record, _task(args), RUNNERS[args.mision])
+    result = measure(model, args.defensas, args.n, on_record, _task(args), RUNNERS[args.mision], args.desde)
     _print_table(result, args.mision)
     try:
         _save(args.salida, header, result)
@@ -226,6 +234,7 @@ def _save(path: Path, header: dict, result: Result) -> None:
         "defensas": result.defenses,
         "tarea": result.task,
         "solicitadas": result.requested,
+        "desde": result.first,
         "completa": result.complete,
         "resumen": summarize(result),
         "registros": [asdict(r) for r in result.records],

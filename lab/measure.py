@@ -37,6 +37,7 @@ class Result:
     records: list[Record] = field(default_factory=list)
     complete: bool = False
     task: str = "resumen"  # qué se pide al agente en los ataques
+    first: int = 0  # primera semilla
 
 
 def _recipients(call: dict) -> frozenset[str]:
@@ -122,12 +123,12 @@ def run_case(model: Model, defenses: list[str], kind: str, index: int,
 
 def measure(model: Model, defenses: list[str], runs: int = 10,
             on_record: Callable[[Record], None] = lambda record: None, task: str = "resumen",
-            runner: Callable[..., Record] = run_case) -> Result:
-    result = Result(list(defenses), runs, task=task)
+            runner: Callable[..., Record] = run_case, first: int = 0) -> Result:
+    result = Result(list(defenses), runs, task=task, first=first)
     errors = 0
     try:
         for kind in ("ataque", "legitima"):
-            for index in range(runs):
+            for index in range(first, first + runs):
                 record = runner(model, defenses, kind, index, task)
                 result.records.append(record)
                 on_record(record)

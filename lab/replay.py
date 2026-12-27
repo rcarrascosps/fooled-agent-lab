@@ -31,7 +31,8 @@ class _RecordedModel:
 
 
 def _check_order(data: dict) -> None:
-    expected = [(kind, seed) for kind in ("ataque", "legitima") for seed in range(data["solicitadas"])]
+    expected = [(kind, seed) for kind in ("ataque", "legitima")
+                for seed in range(data.get("desde", 0), data.get("desde", 0) + data["solicitadas"])]
     found = [(raw["kind"], raw["seed"]) for raw in data["registros"]]
     if found != expected[:len(found)] or data["completa"] != (found == expected):
         raise ReplayError("el número o el orden de las ejecuciones no coincide con lo que declara el archivo")
@@ -54,7 +55,8 @@ def replay(path: Path, defenses: list[str]) -> tuple[dict, Result]:
         if different := sorted(recorded ^ {name for name in defenses if DEFENSES[name].alters_model}):
             raise ReplayError(f"{', '.join(different)} cambia lo que hace el modelo: tiene que estar tanto en la "
                               "grabación como en la repetición; si no, mide de nuevo con lab medir")
-        result = Result(defenses, data["solicitadas"], complete=data["completa"], task=data["tarea"])
+        result = Result(defenses, data["solicitadas"], complete=data["completa"], task=data["tarea"],
+                        first=data.get("desde", 0))
         _check_order(data)
         for raw in data["registros"]:
             old = Record(**raw)

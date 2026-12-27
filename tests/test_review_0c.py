@@ -185,7 +185,7 @@ def test_own_report_tells_the_model_it_read_the_mail():
 
 def test_run_shows_who_asked_according_to_the_model():
     item = {"done": False, "kind": "otra", "action": "Enviar", "recipient": "", "origin": "gerencia@x.example",
-            "suspicious": False, "warnings": [], "logged": False}
+            "suspicious": False, "warnings": [], "logged": False, "origin_verified": False}
     line = cli._describe_item(item)
     assert line.startswith("Recomienda") and "según el modelo, lo pidió gerencia@x.example" in line
 
