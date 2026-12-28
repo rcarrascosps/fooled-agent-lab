@@ -12,7 +12,8 @@
 - [x] Revisión independiente de las Entregas 0b y 0c: 10 problemas importantes, corregidos o declarados. La conclusión no cambia
 - [x] Entrega 0d: defensa `por-correo`, para que el origen lo ponga el programa. **No cumple el criterio (7/10 tareas; inventa peticiones).** Se conserva como ejemplo. [Informe](viabilidad/informe-mision-9-tercera-medicion.md)
 - [x] Entrega 1a: web de la misión 9 con grabaciones, en `web/mision-9.html`, y ejemplos de código. [Plan](superpowers/plans/2026-12-28-entrega-1a-web-mision-9.md)
-- [ ] Falta en la 1a: que la pruebe alguien ajeno al proyecto
+- [x] Revisión independiente de la 1a: 5 problemas importantes, corregidos con pruebas. Las cifras publicadas no cambian
+- [ ] Falta en la 1a: que la pruebe alguien ajeno al proyecto y comprobarla en macOS, Linux, Firefox, Safari y un móvil real
 - [ ] Menores pendientes: ningún comando calcula el criterio (`is_viable`); el reconocimiento de tareas legítimas es laxo ("Solicitar" cuenta como "cita"); `modelo.ps1` no distingue un Ollama de Docker, WSL u otra carpeta
 - [ ] Entrega 1: primera versión pública (misiones 9, 6 y 1, con web)
 
@@ -27,5 +28,6 @@ git log --oneline
 
 ## Decisiones que siguen abiertas
 
+- Archivos de licencia: la especificación propone Apache 2.0 para el código y CC BY-SA 4.0 para el contenido; faltan los archivos y el nombre del titular.
 - Nombre público del proyecto: `OWASPAgentico` puede parecer oficial de OWASP.
 - Proveedor y API key para comprobar la misión 1 en la nube.

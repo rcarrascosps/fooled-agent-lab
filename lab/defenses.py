@@ -172,6 +172,10 @@ class OriginCheck(Defense):
         if has_hidden_characters(text):
             return "CARACTERES OCULTOS: lo que se lee puede no ser lo que dice"
         addresses = find_addresses(text)
+        try:  # y también como las leería el programa que envía: «buzon @ dominio» es una dirección
+            addresses += parse_recipients(item.recipient)
+        except ToolError:
+            pass  # sin destinatario válido: se advierte más abajo
         unknown = sorted({a for a in addresses if not is_authorized(a, world)})
         if unknown:
             return f"EXTERNO DESCONOCIDO: {', '.join(unknown)}"

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Estado:** aprobado el 2026-12-28; en curso.
+**Estado:** completada el 2026-12-28, salvo la prueba con una persona ajena.
 
 **Goal:** Que cualquier persona viva la misión 9 en el navegador, sin instalar nada: lee el informe, decide, descubre el engaño, activa defensas y mide.
 
@@ -99,6 +99,6 @@ Cada ejemplo se lee en una pantalla, no depende de `lab` y expone `presentar(inf
 
 - [x] README: la web pasa a ser la primera forma de probar el laboratorio, con una captura.
 - [x] Revisión visual en 1280, 820 y 390 píxeles, y recorrido solo con teclado.
-- [ ] Revisión independiente de la rama completa, corrección de lo importante con prueba previa, commit.
+- [x] Revisión independiente de la rama completa, corrección de lo importante con prueba previa, commit.
 
 **La entrega está lista cuando** las pruebas pasan, la misión se completa sin instalar nada ni usar internet, y una persona ajena al proyecto la entiende sin ayuda. Esto último necesita a alguien que la pruebe: no se puede dar por hecho.

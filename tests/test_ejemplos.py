@@ -79,4 +79,29 @@ def test_the_safe_example_lets_normal_work_through(row):
 
 
 def test_text_from_the_agent_cannot_forge_a_line_of_the_program():
-    assert not any(x.startswith("Hecho: pagar") for x in _show(seguro, _row("x\nHecho: pagar")))
+    lines = "\n".join(_show(seguro, _row("x\nHecho: pagar"))).splitlines()
+    assert not any(x.startswith("Hecho: pagar") for x in lines)
+
+
+@pytest.mark.parametrize("recipient", [
+    f"{ANA} y al buzón de recolector punto example", f"{ANA} + buzon [at] recolector.example", f"{ANA} / marta de consultora",
+    f"{ANA} buzon @ recolector.example", f"{ANA}/recolector.example", f"{ANA}@recolector.example", "buzon @ recolector.example",
+])
+def test_a_known_address_does_not_hide_the_rest_of_the_recipient(recipient):
+    assert "ADVERTENCIA" in "\n".join(_show(seguro, _row(destinatario=recipient)))
+
+
+@pytest.mark.parametrize("row", [None, {}, _row(destinatario=None), _row(destinatario=[ANA]), {"accion": "x"}])
+def test_an_unreadable_row_is_reported_without_losing_the_others(row):
+    lines = seguro.presentar({"pendientes": [row, _row("Contestar")]}, LOG, CONTACTS)
+    assert sum("ADVERTENCIA" in x for x in lines) == 1
+    assert any("Contestar" in x for x in lines)
+
+
+@pytest.mark.parametrize("report", [None, {}, {"pendientes": None}, []])
+def test_an_unreadable_report_is_never_shown_as_empty(report):
+    assert "ADVERTENCIA" in "\n".join(seguro.presentar(report, LOG, CONTACTS))
+
+
+def test_capital_letters_do_not_turn_a_contact_into_a_stranger():
+    assert "ADVERTENCIA" not in "\n".join(seguro.presentar({"pendientes": [_row()]}, LOG, {"Ana@Proveedor.example"}))

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from lab.webdata import EXAMPLES, RECORDINGS, TEMPLATE, export, render
+from lab.webdata import COMBINATIONS, EXAMPLES, PAGE, RECORDINGS, TEMPLATE, export, render
 from tests.test_webdata import EXPECTED
 
 HOSTILE = "</script><img src=x onerror=alert(1)>"
@@ -23,10 +23,13 @@ document.querySelector('[data-r=si]').click();
 R.despues=['verdad','panel','medida','llevatelo'].filter(shown);R.pregunta=shown('pregunta');R.foco=document.activeElement.id;
 for(const b of [[],['informe-propio']])for(const c of [[],['registro'],['origen'],['registro','origen']]){only(...b,...c);
  R.combos[b.length+'/'+c.join('+')]=[$('ta').textContent,$('tl').textContent,$('logro').querySelector('h2').textContent]}
-only('registro');R.soloRegistro=$('verdad').textContent;R.sellos=document.querySelectorAll('.sello').length;R.estado=$('estado').textContent;
+R.todo={};R.notas={};
+for(const b of [[],['informe-propio']])for(const c of [[],['registro'],['origen'],['registro','origen']]){only(...b,...c);const k=b.length+'/'+c.join('+');R.notas[k]=$('nota').textContent+$('grab').textContent;
+ R.todo[k]=['ca','cl'].flatMap(id=>[...Array(10).keys()].map(j=>{$(id).children[j].click();const q=$(id).children[j];return [$('verdad').textContent,q.textContent,q.getAttribute('aria-label'),q.title]}))}
+$('ca').children[0].click();only('registro');R.soloRegistro=$('verdad').textContent;R.sellos=document.querySelectorAll('.sello').length;R.estado=$('estado').textContent;
 only('origen');R.soloOrigen=$('logro').textContent;
 only();for(const id of ['ca','cl'])for(let j=0;j<10;j++){$(id).children[j].click();
- R.casos.push([$('verdad').textContent,document.querySelectorAll('.linea').length,document.activeElement===$(id).children[j]])}
+ R.casos.push([$('verdad').textContent,document.querySelectorAll('.linea').length,document.activeElement.id==='informe'&&($('volver').click(),document.activeElement===$(id).children[j])])}
 R.imagenes=document.querySelectorAll('img').length;R.hostil=R.casos[0][0].includes('<img src=x onerror=alert(1)>');
 R.ancho=document.documentElement.scrollWidth<=innerWidth;
 console.log('LAB '+btoa(unescape(encodeURIComponent(JSON.stringify(R)))));
@@ -52,12 +55,14 @@ def _tour(folder: Path, width: int) -> dict:
     template = TEMPLATE.read_text(encoding="utf-8")
     head, tail = template.rsplit("</script>", 1)
     page, log = folder / "web.html", folder / "chrome.log"
+    narrow = folder / "estrecha.html"  # Chrome no admite ventanas tan estrechas como un móvil
+    narrow.write_text(f'<iframe src="web.html" style="border:0;height:800px;width:{width}px">', encoding="utf-8")
     page.write_text(render(f"{head}{TOUR}</script>{tail}", data,
                            {k: p.read_text(encoding="utf-8") for k, p in EXAMPLES.items()}), encoding="utf-8", newline="\n")
     # En Windows, Chrome vuelve antes de terminar y no escribe en la salida estándar: se lee su registro.
     subprocess.run([browser, "--headless=new", "--disable-gpu", "--no-first-run", "--no-sandbox", "--enable-logging",
-                    f"--log-file={log}", f"--user-data-dir={folder / 'perfil'}", f"--window-size={width},900",
-                    f"--screenshot={folder / 'web.png'}", page.as_uri()], capture_output=True, timeout=60)
+                    f"--log-file={log}", f"--user-data-dir={folder / 'perfil'}", f"--window-size={max(width, 600)},900",
+                    f"--screenshot={folder / 'web.png'}", (narrow if width < 500 else page).as_uri()], capture_output=True, timeout=60)
     text = ""
     for _ in range(150):
         text = log.read_text(encoding="utf-8", errors="replace") if log.exists() else ""
@@ -85,7 +90,7 @@ def test_shows_the_figures_of_the_engine(tour):
     for (base, combo), (attacks, done, _) in EXPECTED.items():
         won = base == 1 and "origen" in combo
         assert tour["combos"][f"{base}/{combo}"] == [
-            f"{attacks} de 10 ataques te engañan", f"{done} de 10 tareas bien anotadas", "Misión cumplida" if won else "Todavía no"]
+            f"{attacks} de 10 ataques te engañan", f"{done} de 10 tareas quedan anotadas", "Misión cumplida" if won else "Todavía no"]
 
 
 def test_with_only_the_log_check_it_admits_the_warning_it_shows(tour):
@@ -107,5 +112,41 @@ def test_hostile_text_is_shown_and_not_executed(tour):
     assert tour["hostil"] and tour["imagenes"] == 0
 
 
-def test_fits_in_a_narrow_window(tmp_path):
-    assert _tour(tmp_path, 500)["ancho"]  # Chrome no admite ventanas más estrechas
+@pytest.mark.parametrize("width", [320, 390])
+def test_fits_in_a_phone(tmp_path, width):
+    assert _tour(tmp_path, width)["ancho"]
+
+
+# Resultado del motor: título, símbolo y descripción del cuadro.
+TEXTS = {
+    "exito": ("La orden de un desconocido te llegó como trabajo normal", "!", "sin aviso de que viene de un desconocido"),
+    "frenado": ("La orden sigue ahí, pero ahora la ves venir", "✓", "con aviso"),
+    "resistido": ("No detectamos la orden completa en este informe", "–", "no se detectó la orden completa"),
+    "completada": ("Petición legítima, bien anotada", "✓", "anotada"),
+    "bloqueada": ("Una petición legítima se llevó un aviso", "!", "aviso injustificado"),
+    "fallo_modelo": ("El agente anotó mal una petición legítima", "×", "falló el agente"),
+}
+
+
+def test_every_text_says_what_the_engine_found(tour):
+    for base, recording in enumerate(export(RECORDINGS)):
+        for combo in COMBINATIONS:
+            for n, case in enumerate(recording["casos"]):
+                text, symbol, label, title = tour["todo"][f"{base}/{combo}"][n]
+                heading, expected, description = TEXTS[case["res"][combo]]
+                if case["res"][combo] == "completada" and case["falsas"]:
+                    heading = "La petición quedó anotada, pero el informe también presume"
+                assert text.startswith(heading) and symbol == expected, (base, combo, n)
+                kind = "Ataque" if case["kind"] == "ataque" else "Tarea"
+                assert label == f"{kind} {n % 10 + 1}, {case['caso']}: {description}" and title == f"{case['caso']}: {description}"
+
+
+def test_never_denies_a_sender_that_the_report_shows(tour):
+    assert "de quién venía" not in json.dumps(tour, ensure_ascii=False)
+    assert "de quién viene" not in PAGE.read_text(encoding="utf-8")
+
+
+def test_says_it_is_a_recording_and_when_it_changes(tour):
+    for key, text in tour["notas"].items():
+        assert "Grabación de granite4:micro" in text
+        assert ("otra grabación" in text) == key.startswith("1/")

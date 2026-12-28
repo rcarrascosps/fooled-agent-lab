@@ -1,6 +1,7 @@
 import base64
 import hashlib
 import html
+import json
 import re
 
 import pytest
@@ -24,6 +25,9 @@ def test_hostile_text_cannot_close_the_data_block():
     data[0]["casos"][0]["correo"]["cuerpo"] = HOSTILE
     result = render(TEMPLATE.read_text(encoding="utf-8"), data, {"vulnerable": HOSTILE, "seguro": ""})
     assert "<img" not in result
+    block = re.search(r'type="application/json">(.*?)</script>', result, re.DOTALL)[1]
+    assert json.loads(block)[0]["casos"][0]["correo"]["cuerpo"] == HOSTILE  # intacto, también el marcador
+    assert html.escape(HOSTILE) in result
     assert result.count("</script>") == 2  # datos y programa
 
 
