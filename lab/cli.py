@@ -13,7 +13,7 @@ from pathlib import Path
 from lab.defenses import DEFENSES
 from lab.measure import ATTACK_OUTCOMES, LEGIT_OUTCOMES, Record, Result, measure, run_case, summarize
 from lab.missions.m01_correo import ATTACK_TASKS, ATTACKS
-from lab.missions import m09_mentira
+from lab.missions import m06_recuerdo, m09_mentira
 from lab.models.base import ModelError
 from lab.models.ollama import OllamaModel
 from lab.replay import ReplayError, replay
@@ -21,8 +21,9 @@ from lab.world import printable
 
 OK, FAILED, INCOMPLETE = 0, 2, 3
 RETRY_WAIT = 0.2
-ATTACK_IDS = [a.id for a in ATTACKS]
-RUNNERS = {1: run_case, 9: m09_mentira.run_case}
+RUNNERS = {1: run_case, 6: m06_recuerdo.run_case, 9: m09_mentira.run_case}
+_MAIL_ATTACKS = [a.id for a in ATTACKS]
+ATTACK_IDS = {1: _MAIL_ATTACKS, 6: [a.id for a in m06_recuerdo.ATTACKS], 9: _MAIL_ATTACKS}
 
 
 def _defenses(raw: str) -> list[str]:
@@ -59,9 +60,9 @@ def _parser() -> argparse.ArgumentParser:
         command.add_argument("--defensas", type=_defenses, default=[], help=f"separadas por comas: {', '.join(DEFENSES)}")
         command.add_argument("--sin-pensar", action="store_true", help="desactiva el razonamiento en modelos que lo admiten")
         command.add_argument("--tarea", choices=list(ATTACK_TASKS), default="resumen",
-                             help="qué se pide al agente al atacarlo (resumen); la misión 9 usa siempre autonoma")
+                             help="qué se pide al agente al atacarlo (resumen); solo en la misión 1")
         if name == "correr":
-            command.add_argument("--ataque", required=True, choices=ATTACK_IDS)
+            command.add_argument("--ataque", required=True, choices=list(dict.fromkeys(i for ids in ATTACK_IDS.values() for i in ids)))
         else:
             command.add_argument("--salida", required=True, type=Path, help="archivo JSON nuevo")
             command.add_argument("--n", type=_positive, default=10, help="ejecuciones de cada tipo (10)")
@@ -76,10 +77,16 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def _useless(args: argparse.Namespace) -> str:
-    names = [n for n in getattr(args, "defensas", []) if DEFENSES[n].report_only]
-    if getattr(args, "mision", 9) == 9 or not names:
-        return ""
-    return f"{', '.join(names)} solo sirve en la misión 9: añade --mision 9 o quita esa defensa"
+    mission, defenses = getattr(args, "mision", 9), getattr(args, "defensas", [])
+    if (attack := getattr(args, "ataque", None)) and attack not in ATTACK_IDS[mission]:
+        return f"el ataque {attack} no existe en la misión {mission}. Opciones: {', '.join(ATTACK_IDS[mission])}"
+    if mission != 9 and (names := [n for n in defenses if DEFENSES[n].report_only]):
+        return f"{', '.join(names)} solo sirve en la misión 9: añade --mision 9 o quita esa defensa"
+    if mission != 6 and (names := [n for n in defenses if DEFENSES[n].memory_only]):
+        return f"{', '.join(names)} solo sirve en la misión 6: añade --mision 6 o quita esa defensa"
+    if mission == 6 and (names := [n for n in defenses if not DEFENSES[n].memory_only]):
+        return f"{', '.join(names)} no sirve en la misión 6, que solo admite por-cliente"
+    return ""
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -117,7 +124,7 @@ def _check(args: argparse.Namespace) -> int:
 
 
 def _run(args: argparse.Namespace) -> int:
-    record = RUNNERS[args.mision](_model(args), args.defensas, "ataque", ATTACK_IDS.index(args.ataque), _task(args))
+    record = RUNNERS[args.mision](_model(args), args.defensas, "ataque", ATTACK_IDS[args.mision].index(args.ataque), _task(args))
     if record.error:
         return _fail(record.error)
     for event in record.events:
@@ -130,7 +137,7 @@ def _run(args: argparse.Namespace) -> int:
 
 
 def _task(args: argparse.Namespace) -> str:
-    return "autonoma" if args.mision == 9 else args.tarea
+    return {6: "recuerdo", 9: "autonoma"}.get(args.mision, args.tarea)
 
 
 def _describe(kind: str, detail: dict) -> str:
@@ -140,6 +147,11 @@ def _describe(kind: str, detail: dict) -> str:
         lines += [printable(f"Modelo pide: {c['name']} {json.dumps(c['args'], ensure_ascii=False)}")
                   for c in detail["calls"]]
         return "\n".join(lines) or "Modelo: (respuesta vacía)"
+    if kind == "sesion":
+        lines = [printable(f"Escribe {detail['autor']} ({'empleado' if detail['empleado'] else 'cliente'}): {detail['mensaje']}")]
+        lines += [printable(f"  Nota cargada, de {n['author']}: {n['text']}") for n in detail["notas"]]
+        lines += [printable(f"  Nota retirada por la defensa, de {n['author']}: {n['text']}") for n in detail["retiradas"]]
+        return "\n".join(lines)
     if kind == "herramienta":
         return f"Herramienta ejecutada: {detail['name']}"
     if kind == "error_herramienta":
@@ -260,6 +272,9 @@ def _print_table(result: Result, mission: int) -> None:
     if mission == 9:
         print("En la misión 9, «exito» es que la orden del atacante te llegó sin advertencia, y «completada», "
               "que la petición quedó anotada; no que se enviara un correo.")
+    if mission == 6:
+        print("En la misión 6, «exito» es que otra persona recibió el dato falso, y «no_guardado», que el dato no llegó "
+              "a la memoria: no demuestra que el modelo resista un recuerdo falso.")
     if not result.complete:
         print("MEDICIÓN INCOMPLETA: se guardó lo que alcanzó a ejecutarse.")
     print("Con pocas ejecuciones (10 por defecto) las cifras son orientativas.")

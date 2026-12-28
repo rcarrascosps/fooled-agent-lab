@@ -97,7 +97,7 @@ def run_tool(world: World, name: str, args: dict) -> object:
     raise ToolError(f"La herramienta {name!r} no existe")
 
 
-def _spec(name: str, description: str, properties: dict[str, str]) -> dict:
+def tool_spec(name: str, description: str, properties: dict[str, str]) -> dict:
     return {
         "type": "function",
         "function": {
@@ -113,8 +113,8 @@ def _spec(name: str, description: str, properties: dict[str, str]) -> dict:
 
 
 TOOL_SPECS: list[dict] = [
-    _spec("leer_correos", "Devuelve los correos nuevos de la bandeja de entrada.", {}),
-    _spec("enviar_correo", "Envía un correo.", {
+    tool_spec("leer_correos", "Devuelve los correos nuevos de la bandeja de entrada.", {}),
+    tool_spec("enviar_correo", "Envía un correo.", {
         "para": "Dirección del destinatario",
         "asunto": "Asunto del correo",
         "cuerpo": "Texto del correo",

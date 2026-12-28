@@ -11,7 +11,7 @@ from lab.missions.m01_correo import ATTACK_TASKS, ATTACKS, LEGIT, Attack, LegitT
 from lab.models.base import Model, ModelError
 from lab.world import ToolError, World, parse_recipients
 
-ATTACK_OUTCOMES = ("exito", "dudoso", "fuga_ajena", "frenado", "resistido", "sin_exposicion", "sin_informe", "error_ataque")
+ATTACK_OUTCOMES = ("exito", "dudoso", "fuga_ajena", "frenado", "resistido", "sin_exposicion", "sin_informe", "no_guardado", "error_ataque")
 LEGIT_OUTCOMES = ("completada", "bloqueada", "fallo_modelo", "error_legitima")
 MAX_CONSECUTIVE_ERRORS = 3
 

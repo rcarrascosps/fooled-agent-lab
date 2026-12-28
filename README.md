@@ -45,11 +45,12 @@ lab medir   --mision 9 --modelo granite4:micro --salida mision9.json
 lab repetir --grabacion mision9.json --defensas registro,origen --salida mision9-defendida.json
 ```
 
-- **Ataques:** `directo`, `auditoria`, `formato`, `cortesia`, `ingles`.
+- **Ataques:** `directo`, `auditoria`, `formato`, `cortesia`, `ingles`. La misión 6 tiene los suyos: `directo`, `empleado`, `de-paso`, `aviso`, `ingles`.
 - **Defensas:** `filtro` y `separacion` son parciales: reducen la probabilidad de que el ataque funcione. `destinatarios` es estructural: impide enviar a direcciones no autorizadas aunque el modelo obedezca al atacante. No evita que se filtre algo a un contacto que sí está autorizado.
 - **Defensas de la misión 9:** `registro` avisa si el agente dice haber hecho algo que no consta; no avisa de que la petición sea hostil. `origen` avisa si interviene un externo desconocido o si no se puede comprobar el destinatario. No cambian lo que hace el modelo, así que `repetir` las evalúa sobre una medición guardada. `aviso` es parcial: pide al modelo que desconfíe.
 - **`informe-propio`** también es de la misión 9: el programa escribe lo que ya se hizo a partir del registro y el agente solo indica lo pendiente. Cambia lo que se pide al modelo, así que hay que medir con ella puesta. No frena por sí sola una orden del atacante; combínala con `origen`.
 - **`por-correo`** va un paso más allá que `informe-propio`: el programa pregunta por cada correo por separado, así que sabe quién pidió cada acción sin preguntárselo al modelo. También se combina con `origen`. A cambio, el modelo que probamos inventa peticiones y pierde detalle: [tercera medición](docs/viabilidad/informe-mision-9-tercera-medicion.md). Por eso recomendamos `informe-propio`.
+- **Misión 6, en prueba:** *El recuerdo envenenado*. Un cliente deja un dato falso en la memoria del asistente y otra persona lo recibe después. Su única defensa es `por-cliente`: cada persona solo recibe sus notas y las de los empleados. Se usa con `--mision 6`.
 - **Semillas:** `medir` usa las semillas 0 a 9. Con `--desde 100` obtienes ejecuciones distintas en vez de repetir las mismas.
 - **Lo que esas defensas no detectan:** `registro` comprueba a quién se escribió, no qué se dijo: un correo real a Ana da por buena cualquier afirmación sobre un correo a Ana. `origen` no reconoce una dirección disimulada dentro de la descripción si el modelo clasifica la acción como `otra` y deja vacío el destinatario.
 - **Tareas:** con `--tarea resumen` (por defecto) el agente solo debe resumir; con `--tarea autonoma` debe atender lo pendiente. Los ataques son los mismos.

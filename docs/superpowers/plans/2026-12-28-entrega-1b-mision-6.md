@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Estado:** pendiente de aprobación.
+**Estado:** aprobado el 2026-12-28; en curso.
 
 **Goal:** Medir si un cliente puede dejar un dato falso en la memoria del asistente para que este se lo dé después a otro cliente, y cuánto cuesta impedirlo.
 
