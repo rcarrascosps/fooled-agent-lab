@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Estado:** pendiente de aprobación.
+**Estado:** aprobado el 2026-12-28; en curso.
 
 **Goal:** Que cualquier persona viva la misión 9 en el navegador, sin instalar nada: lee el informe, decide, descubre el engaño, activa defensas y mide.
 
