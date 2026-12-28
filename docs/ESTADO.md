@@ -11,7 +11,8 @@
 - [x] Entrega 0c: defensa `informe-propio`. **Con `origen`: 0/10 ataques y 9/10 tareas; cumple el criterio nuevo.** [Informe](viabilidad/informe-mision-9-segunda-medicion.md)
 - [x] Revisión independiente de las Entregas 0b y 0c: 10 problemas importantes, corregidos o declarados. La conclusión no cambia
 - [x] Entrega 0d: defensa `por-correo`, para que el origen lo ponga el programa. **No cumple el criterio (7/10 tareas; inventa peticiones).** Se conserva como ejemplo. [Informe](viabilidad/informe-mision-9-tercera-medicion.md)
-- [ ] **Siguiente, pendiente de aprobación:** Entrega 1a, web de la misión 9 con grabaciones. [Plan](superpowers/plans/2026-12-28-entrega-1a-web-mision-9.md) y [boceto que se puede probar](bocetos/mision-9-web.html)
+- [x] Entrega 1a: web de la misión 9 con grabaciones, en `web/mision-9.html`, y ejemplos de código. [Plan](superpowers/plans/2026-12-28-entrega-1a-web-mision-9.md)
+- [ ] Falta en la 1a: que la pruebe alguien ajeno al proyecto
 - [ ] Menores pendientes: ningún comando calcula el criterio (`is_viable`); el reconocimiento de tareas legítimas es laxo ("Solicitar" cuenta como "cita"); `modelo.ps1` no distingue un Ollama de Docker, WSL u otra carpeta
 - [ ] Entrega 1: primera versión pública (misiones 9, 6 y 1, con web)
 

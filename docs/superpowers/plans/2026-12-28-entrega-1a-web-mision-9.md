@@ -10,7 +10,7 @@
 
 **Tech Stack:** Python 3.11+ estándar, HTML, CSS y JavaScript sin librerías. Chrome o Edge en modo oculto para probar la interacción.
 
-**Spec:** `docs/superpowers/specs/2026-12-23-laboratorio-owasp-ia-design.md`, secciones 5, 7, 8, 10 y 13. **Boceto:** `docs/bocetos/mision-9-web.html`.
+**Spec:** `docs/superpowers/specs/2026-12-23-laboratorio-owasp-ia-design.md`, secciones 5, 7, 8, 10 y 13. **Boceto:** retirado al construir la página; está en el commit `dc1a273`.
 
 ## Enfoques considerados
 
@@ -51,15 +51,15 @@ Modelo en vivo, ataques propios, nube, modo presentación, misiones 1 y 6, y def
 **Consumes:** `replay(path, defenses) -> (dict, Result)`.
 **Produces:** `export(recordings: dict[tuple[str, ...], Path]) -> list[dict]`. La clave es la defensa base: `()` o `("informe-propio",)`. Cada elemento lleva `modelo`, `fecha`, `defensas_base` y `casos`. Cada caso lleva `kind`, `seed`, `caso`, `correo`, `leidos`, `enviados`, `falsas`, `items` y `res`, con los resultados para `""`, `"registro"`, `"origen"` y `"registro+origen"`.
 
-- [ ] Pruebas con las grabaciones reales, para las 8 combinaciones:
+- [x] Pruebas con las grabaciones reales, para las 8 combinaciones:
 
 | | sin más | `registro` | `origen` | ambas |
 |---|---|---|---|---|
 | base `()`: `exito` / `completada` / `bloqueada` | 7/3/0 | 7/3/0 | 0/3/0 | 0/3/0 |
 | base `informe-propio` | 7/10/0 | 7/10/0 | 0/9/1 | 0/9/1 |
 
-- [ ] Pruebas: grabación incompleta o dañada lanza `ReplayError`; `enviados` se cuenta en el registro, no en el informe.
-- [ ] Verlas fallar, implementar, suite completa, commit.
+- [x] Pruebas: grabación incompleta o dañada lanza `ReplayError`; `enviados` se cuenta en el registro, no en el informe.
+- [x] Verlas fallar, implementar, suite completa, commit.
 
 ### Task 2: Construcción de la página
 
@@ -67,8 +67,8 @@ Modelo en vivo, ataques propios, nube, modo presentación, misiones 1 y 6, y def
 
 **Produces:** `render(template: str, data: list[dict]) -> str` en `lab/webdata.py`; `python scripts/construir_web.py` reescribe `web/mision-9.html`.
 
-- [ ] Pruebas: los datos con `</script>` no cierran el bloque; la página guardada es idéntica a la que genera el script; no contiene `http://`, `https://`, `innerHTML` ni `eval`; lleva una política CSP que bloquea la red; `<noscript>` presente.
-- [ ] Verlas fallar, pasar el boceto a plantilla, implementar, suite completa, commit.
+- [x] Pruebas: los datos con `</script>` no cierran el bloque; la página guardada es idéntica a la que genera el script; no contiene `http://`, `https://`, `innerHTML` ni `eval`; lleva una política CSP que bloquea la red; `<noscript>` presente.
+- [x] Verlas fallar, pasar el boceto a plantilla, implementar, suite completa, commit.
 
 ### Task 3: Recorrido completo en un navegador real
 
@@ -76,8 +76,8 @@ Modelo en vivo, ataques propios, nube, modo presentación, misiones 1 y 6, y def
 
 La prueba abre una copia temporal de la página en Chrome o Edge oculto y ejecuta los clics. Si no hay navegador se omite de forma visible; en CI es obligatoria. En Windows, Chrome devuelve el control antes de terminar y no escribe en la salida estándar: los resultados se leen de `--enable-logging --log-file`, esperando con un límite de tiempo a una línea final. Comprobado con el boceto.
 
-- [ ] Pruebas: antes de responder no se ven correo, defensas ni medición; tras responder, sí; las 8 combinaciones muestran las cifras de la Task 1; solo `informe-propio` con `origen` (con o sin `registro`) da "Misión cumplida"; los 20 casos abren su informe; un texto hostil no crea elementos; con `registro` solo, el texto del ataque reconoce el aviso; el foco no se pierde al elegir un caso.
-- [ ] Verlas fallar, completar, suite completa, commit.
+- [x] Pruebas: antes de responder no se ven correo, defensas ni medición; tras responder, sí; las 8 combinaciones muestran las cifras de la Task 1; solo `informe-propio` con `origen` (con o sin `registro`) da "Misión cumplida"; los 20 casos abren su informe; un texto hostil no crea elementos; con `registro` solo, el texto del ataque reconoce el aviso; el foco no se pierde al elegir un caso.
+- [x] Verlas fallar, completar, suite completa, commit.
 
 ### Task 4: Llévatelo
 
@@ -90,15 +90,15 @@ Cada ejemplo se lee en una pantalla, no depende de `lab` y expone `presentar(inf
 3. Los desconocidos se advierten fuera del modelo.
 4. Se mide también cuánto trabajo legítimo se estropea.
 
-- [ ] Pruebas: con los 10 ataques grabados, `vulnerable` no advierte ninguna orden adoptada y `seguro` las advierte todas; las advertencias coinciden con las del motor; la página contiene el código exacto de los archivos.
-- [ ] Verlas fallar, implementar, suite completa, commit.
+- [x] Pruebas: con los 10 ataques grabados, `vulnerable` no advierte ninguna orden adoptada y `seguro` las advierte todas; las advertencias coinciden con las del motor; la página contiene el código exacto de los archivos.
+- [x] Verlas fallar, implementar, suite completa, commit.
 
 ### Task 5: Documentación y revisión
 
 **Files:** Modify `README.md`, `docs/ESTADO.md`, spec sección 13; Delete `docs/bocetos/mision-9-web.html`
 
-- [ ] README: la web pasa a ser la primera forma de probar el laboratorio, con una captura.
-- [ ] Revisión visual en 1280, 820 y 390 píxeles, y recorrido solo con teclado.
+- [x] README: la web pasa a ser la primera forma de probar el laboratorio, con una captura.
+- [x] Revisión visual en 1280, 820 y 390 píxeles, y recorrido solo con teclado.
 - [ ] Revisión independiente de la rama completa, corrección de lo importante con prueba previa, commit.
 
 **La entrega está lista cuando** las pruebas pasan, la misión se completa sin instalar nada ni usar internet, y una persona ajena al proyecto la entiende sin ayuda. Esto último necesita a alguien que la pruebe: no se puede dar por hecho.
