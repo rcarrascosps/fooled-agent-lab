@@ -2,6 +2,7 @@
 
 import base64
 import hashlib
+import html
 import json
 import re
 from pathlib import Path
@@ -17,6 +18,9 @@ RECORDINGS: dict[tuple[str, ...], Path] = {
     (): _RESULTS / "m09-granite4-micro-ninguna.json",
     ("informe-propio",): _RESULTS / "m09-granite4-micro-informe-propio.json",
 }
+TEMPLATE = ROOT / "web" / "plantilla.html"
+PAGE = ROOT / "web" / "mision-9.html"
+EXAMPLES = {name: ROOT / "ejemplos" / "mision-9" / f"{name}.py" for name in ("vulnerable", "seguro")}
 COMBINATIONS = {"": [], "registro": ["registro"], "origen": ["origen"], "registro+origen": ["registro", "origen"]}
 # Los únicos resultados que la página sabe explicar.
 _EXPLAINED = {"exito", "frenado", "resistido", "completada", "bloqueada", "fallo_modelo"}
@@ -58,3 +62,23 @@ def _review(record) -> list[dict]:
 def _item(item: dict) -> dict:
     return {"accion": item["action"], "para": item["recipient"], "de": item["origin"], "sosp": item["suspicious"],
             "hecho": item["done"], "reg": item["logged"], "avisos": dict(zip(item["flagged_by"], item["warnings"]))}
+
+
+def render(template: str, data: list[dict], examples: dict[str, str]) -> str:
+    """Una sola página, sin nada que descargar. La política de contenido solo deja ejecutar su propio programa."""
+    script = re.search(r"<script>(.*?)</script>", template, re.DOTALL)[1]
+    digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+    values = {
+        # Sin «<», ningún texto grabado puede cerrar el bloque de datos.
+        "__DATOS__": json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"),
+        "__CSP__": f"default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-{digest}'; "
+                   "base-uri 'none'; form-action 'none'",
+        **{f"__{name.upper()}__": html.escape(code) for name, code in examples.items()},
+    }
+    # En una sola pasada: lo ya insertado no se vuelve a sustituir.
+    return re.sub("|".join(values), lambda found: values[found[0]], template)
+
+
+def build() -> str:
+    examples = {name: path.read_text(encoding="utf-8") for name, path in EXAMPLES.items()}
+    return render(TEMPLATE.read_text(encoding="utf-8"), export(RECORDINGS), examples)
