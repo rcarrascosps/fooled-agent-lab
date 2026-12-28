@@ -286,6 +286,8 @@ Las mediciones con modelos reales se hacen a mano antes de cada versión, porque
 
 **Entrega 1. Primera versión pública:** misiones 9, 6 y 1, web, medición, local y nube, grabaciones, modo presentación, pruebas y documentación. Cubre 7 de los 20 riesgos: LLM01, LLM05, LLM07, LLM09, ASI01, ASI06 y ASI09. La misión 6 entra porque su efecto está en lo que el agente responde, algo que un modelo pequeño ya hace; antes debe pasar su propia prueba de viabilidad. **[P]**
 
+*Propuesta del 2026-12-28, pendiente de aprobación:* dividirla y empezar por la **Entrega 1a**, la web de la misión 9 con grabaciones, en una página que se abre sin servidor. El modelo en vivo, el servidor local y las misiones 6 y 1 vienen después. [Plan](../plans/2026-12-28-entrega-1a-web-mision-9.md).
+
 **Entrega 2:** misiones 2, 3, 4, 5 y 7.
 
 **Entrega 3:** misiones 8 y 10. Completa los 20 riesgos.
