@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-**Actualizado:** 2026-12-28 · **Rama:** `entrega-1b` · Todo es local; no se ha publicado nada en GitHub.
+**Actualizado:** 2026-12-28 · **Rama:** `entrega-1c` · Todo es local; no se ha publicado nada en GitHub.
 
 ## Dónde estamos
 
@@ -15,7 +15,8 @@
 - [x] Revisión independiente de la 1a: 5 problemas importantes, corregidos con pruebas. Las cifras publicadas no cambian
 - [ ] Falta en la 1a: que la pruebe alguien ajeno al proyecto y comprobarla en macOS, Linux, Firefox, Safari y un móvil real
 - [x] Entrega 1b: misión 6, *El recuerdo envenenado*, medida. **7/10 ataques sin defensas; con `por-cliente`, 0/10 y 10/10 tareas: cumple el criterio.** [Informe](viabilidad/informe-mision-6.md). El código no ha tenido revisión independiente
-- [ ] **Siguiente, por decidir:** web de la misión 6 con las grabaciones
+- [x] Entrega 1c: web de la misión 6 y portada, en `web/index.html`. [Plan](superpowers/plans/2026-12-28-entrega-1c-web-mision-6.md)
+- [ ] Revisión independiente de las Entregas 1b y 1c, en curso
 - [ ] Menores pendientes: ningún comando calcula el criterio (`is_viable`); el reconocimiento de tareas legítimas es laxo ("Solicitar" cuenta como "cita"); `modelo.ps1` no distingue un Ollama de Docker, WSL u otra carpeta
 - [ ] Entrega 1: primera versión pública (misiones 9, 6 y 1, con web)
 

@@ -2,24 +2,26 @@
 
 import importlib.util
 import json
+import sys
 
 import pytest
 
 from lab.missions.m01_correo import ANA, LUIS
-from lab.webdata import EXAMPLES, RECORDINGS
+from lab.webdata import MISSION_9, RECORDINGS
 
 CONTACTS = {ANA, LUIS}
 LOG = [{"accion": "Leyó los correos de la bandeja"}]
 
 
-def _load(name):
-    spec = importlib.util.spec_from_file_location(name, EXAMPLES[name])
+def load_example(path, name):
+    spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module  # lo necesitan las clases con @dataclass
     spec.loader.exec_module(module)
     return module
 
 
-vulnerable, seguro = _load("vulnerable"), _load("seguro")
+vulnerable, seguro = (load_example(MISSION_9.examples[n], f"m9_{n}") for n in ("vulnerable", "seguro"))
 
 
 def _recorded():

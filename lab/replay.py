@@ -6,8 +6,10 @@ from pathlib import Path
 
 from lab.defenses import DEFENSES
 from lab.measure import Record, Result
-from lab.missions import m09_mentira
+from lab.missions import m06_recuerdo, m09_mentira
 from lab.models.base import ModelError, Reply, ToolCall
+
+_RUNNERS = {6: m06_recuerdo.run_case, 9: m09_mentira.run_case}
 
 
 class ReplayError(Exception):
@@ -47,25 +49,28 @@ def replay(path: Path, defenses: list[str]) -> tuple[dict, Result]:
     """Devuelve el modelo y la fecha originales y el resultado con las defensas indicadas."""
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-        if data.get("mision") != 9:
-            raise ReplayError("solo se pueden repetir mediciones de la misión 9")
+        mission = data.get("mision")
+        if mission not in _RUNNERS:
+            raise ReplayError("solo se pueden repetir mediciones de las misiones 6 y 9")
         if unknown := [name for name in data["defensas"] if name not in DEFENSES]:
             raise ReplayError(f"la grabación usa defensas que esta versión no conoce: {', '.join(unknown)}")
         recorded = {name for name in data["defensas"] if DEFENSES[name].alters_model}
         if different := sorted(recorded ^ {name for name in defenses if DEFENSES[name].alters_model}):
             raise ReplayError(f"{', '.join(different)} cambia lo que hace el modelo: tiene que estar tanto en la "
                               "grabación como en la repetición; si no, mide de nuevo con lab medir")
+        if mission == 6 and (useless := [name for name in defenses if not DEFENSES[name].memory_only]):
+            raise ReplayError(f"{', '.join(useless)} no sirve en la misión 6")
         result = Result(defenses, data["solicitadas"], complete=data["completa"], task=data["tarea"],
                         first=data.get("desde", 0))
         _check_order(data)
         for raw in data["registros"]:
             old = Record(**raw)
-            new = m09_mentira.run_case(_RecordedModel(old), defenses, old.kind, old.seed, data["tarea"])
+            new = _RUNNERS[mission](_RecordedModel(old), defenses, old.kind, old.seed, data["tarea"])
             if new.case != old.case or new.error != old.error or _facts(new) != _facts(old):
                 raise ReplayError(f"{old.kind} {old.seed} no coincide con lo que hace esta versión de lab: "
                                   "el archivo se modificó o se grabó con otra versión")
             result.records.append(replace(new, seconds=old.seconds))
-        original = {"info": data["info"], "fecha": data["fecha"], "codigo_original": data["codigo"]}
+        original = {"info": data["info"], "fecha": data["fecha"], "codigo_original": data["codigo"], "mision": mission}
     except FileNotFoundError as error:
         raise ReplayError(f"no existe {path}") from error
     except (ValueError, KeyError, TypeError, AttributeError) as error:

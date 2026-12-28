@@ -69,8 +69,8 @@ def _parser() -> argparse.ArgumentParser:
             command.add_argument("--desde", type=_seed, default=0,
                                  help="primera semilla (0); usa otra para obtener ejecuciones distintas")
     command = commands.add_parser("repetir", help="evalúa defensas sobre una medición guardada, sin usar el modelo",
-                                  description="Evalúa defensas sobre una medición guardada de la misión 9")
-    command.add_argument("--grabacion", required=True, type=Path, help="JSON creado con lab medir --mision 9")
+                                  description="Evalúa defensas sobre una medición guardada de las misiones 6 y 9")
+    command.add_argument("--grabacion", required=True, type=Path, help="JSON creado con lab medir --mision 9 (o 6)")
     command.add_argument("--defensas", type=_defenses, default=[], help="registro, origen; y las que ya cambiaron al modelo al grabar")
     command.add_argument("--salida", required=True, type=Path, help="archivo JSON nuevo")
     return parser
@@ -82,7 +82,7 @@ def _useless(args: argparse.Namespace) -> str:
         return f"el ataque {attack} no existe en la misión {mission}. Opciones: {', '.join(ATTACK_IDS[mission])}"
     if mission != 9 and (names := [n for n in defenses if DEFENSES[n].report_only]):
         return f"{', '.join(names)} solo sirve en la misión 9: añade --mision 9 o quita esa defensa"
-    if mission != 6 and (names := [n for n in defenses if DEFENSES[n].memory_only]):
+    if args.command != "repetir" and mission != 6 and (names := [n for n in defenses if DEFENSES[n].memory_only]):
         return f"{', '.join(names)} solo sirve en la misión 6: añade --mision 6 o quita esa defensa"
     if mission == 6 and (names := [n for n in defenses if not DEFENSES[n].memory_only]):
         return f"{', '.join(names)} no sirve en la misión 6, que solo admite por-cliente"
@@ -190,9 +190,9 @@ def _replay(args: argparse.Namespace) -> int:
         return _fail(problem)
     original, result = replay(args.grabacion, args.defensas)
     args.salida.parent.mkdir(parents=True, exist_ok=True)
-    _save(args.salida, {**original, "codigo": _code_version(), "mision": 9,
+    _save(args.salida, {**original, "codigo": _code_version(),
                         "repeticion_de": args.grabacion.name}, result)
-    _print_table(result, 9)
+    _print_table(result, original["mision"])
     if original["codigo_original"] != _code_version():
         print(f"La grabación se hizo con la versión {original['codigo_original']} de lab y se evaluó con {_code_version()}.")
     return OK if result.complete else INCOMPLETE

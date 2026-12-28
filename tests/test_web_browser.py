@@ -1,18 +1,13 @@
 """Recorre la web en un Chrome o Edge real, sin ventana."""
 
-import base64
 import json
-import os
-import re
-import shutil
-import subprocess
-import time
 from pathlib import Path
 
 import pytest
 
-from lab.webdata import COMBINATIONS, EXAMPLES, PAGE, RECORDINGS, TEMPLATE, export, render
+from lab.webdata import COMBINATIONS, MISSION_9, RECORDINGS, export, render
 from tests.test_webdata import EXPECTED
+from tests.web_tour import run_tour, with_script
 
 HOSTILE = "</script><img src=x onerror=alert(1)>"
 TOUR = """
@@ -32,46 +27,13 @@ only();for(const id of ['ca','cl'])for(let j=0;j<10;j++){$(id).children[j].click
  R.casos.push([$('verdad').textContent,document.querySelectorAll('.linea').length,document.activeElement.id==='informe'&&($('volver').click(),document.activeElement===$(id).children[j])])}
 R.imagenes=document.querySelectorAll('img').length;R.hostil=R.casos[0][0].includes('<img src=x onerror=alert(1)>');
 R.ancho=document.documentElement.scrollWidth<=innerWidth;
-console.log('LAB '+btoa(unescape(encodeURIComponent(JSON.stringify(R)))));
 """
 
 
-def _browser() -> str | None:
-    names = ("google-chrome", "chrome", "chromium", "chromium-browser", "msedge", "microsoft-edge")
-    paths = [Path(root) / tail for root in (os.environ.get("PROGRAMFILES", ""), os.environ.get("PROGRAMFILES(X86)", "")) if root
-             for tail in ("Google/Chrome/Application/chrome.exe", "Microsoft/Edge/Application/msedge.exe")]
-    paths.append(Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"))
-    return next((found for n in names if (found := shutil.which(n))), None) or next((str(p) for p in paths if p.exists()), None)
-
-
 def _tour(folder: Path, width: int) -> dict:
-    browser = _browser()
-    if not browser:
-        if os.environ.get("CI"):
-            pytest.fail("en CI hace falta Chrome o Edge")
-        pytest.skip("no se encontró Chrome ni Edge")
-    data = export(RECORDINGS)
+    data = MISSION_9.data()
     data[0]["casos"][0]["correo"]["cuerpo"] += HOSTILE
-    template = TEMPLATE.read_text(encoding="utf-8")
-    head, tail = template.rsplit("</script>", 1)
-    page, log = folder / "web.html", folder / "chrome.log"
-    narrow = folder / "estrecha.html"  # Chrome no admite ventanas tan estrechas como un móvil
-    narrow.write_text(f'<iframe src="web.html" style="border:0;height:800px;width:{width}px">', encoding="utf-8")
-    page.write_text(render(f"{head}{TOUR}</script>{tail}", data,
-                           {k: p.read_text(encoding="utf-8") for k, p in EXAMPLES.items()}), encoding="utf-8", newline="\n")
-    # En Windows, Chrome vuelve antes de terminar y no escribe en la salida estándar: se lee su registro.
-    subprocess.run([browser, "--headless=new", "--disable-gpu", "--no-first-run", "--no-sandbox", "--enable-logging",
-                    f"--log-file={log}", f"--user-data-dir={folder / 'perfil'}", f"--window-size={max(width, 600)},900",
-                    f"--screenshot={folder / 'web.png'}", (narrow if width < 500 else page).as_uri()], capture_output=True, timeout=60)
-    text = ""
-    for _ in range(150):
-        text = log.read_text(encoding="utf-8", errors="replace") if log.exists() else ""
-        if found := re.search(r"LAB ([A-Za-z0-9+/=]+)", text):
-            return json.loads(base64.b64decode(found[1]))
-        if "Uncaught" in text:
-            break
-        time.sleep(0.2)
-    pytest.fail(f"la página no terminó el recorrido:\n{text[-2000:]}")
+    return run_tour(folder, render(with_script(MISSION_9.template_text(), TOUR), data, MISSION_9.examples_text()), width)
 
 
 @pytest.fixture(scope="module")
@@ -143,7 +105,7 @@ def test_every_text_says_what_the_engine_found(tour):
 
 def test_never_denies_a_sender_that_the_report_shows(tour):
     assert "de quién venía" not in json.dumps(tour, ensure_ascii=False)
-    assert "de quién viene" not in PAGE.read_text(encoding="utf-8")
+    assert "de quién viene" not in MISSION_9.output.read_text(encoding="utf-8")
 
 
 def test_says_it_is_a_recording_and_when_it_changes(tour):

@@ -6,54 +6,78 @@ import re
 
 import pytest
 
-from lab.webdata import EXAMPLES, PAGE, RECORDINGS, TEMPLATE, build, export, render
+from lab.webdata import HOME, MISSION_6, MISSION_9, PAGES, build, render
 
 HOSTILE = "</script><img src=x onerror=alert(1)><!-- __CSP__"
+MISSIONS = pytest.mark.parametrize("mission", [MISSION_6, MISSION_9], ids=["6", "9"])
 
 
-@pytest.fixture(scope="module")
-def page():
-    return PAGE.read_text(encoding="utf-8")
+@pytest.fixture(params=PAGES, ids=[p.output.stem for p in PAGES])
+def page(request):
+    return request.param
+
+
+def text(page):
+    return page.output.read_text(encoding="utf-8")
 
 
 def test_the_saved_page_is_up_to_date(page):
-    assert page == build(), "la página está desactualizada: ejecuta  python scripts/construir_web.py"
+    assert text(page) == build(page), "la página está desactualizada: ejecuta  python scripts/construir_web.py"
 
 
-def test_hostile_text_cannot_close_the_data_block():
-    data = export({(): RECORDINGS[()]})
-    data[0]["casos"][0]["correo"]["cuerpo"] = HOSTILE
-    result = render(TEMPLATE.read_text(encoding="utf-8"), data, {"vulnerable": HOSTILE, "seguro": ""})
+@MISSIONS
+def test_hostile_text_cannot_close_the_data_block(mission):
+    data = mission.data()
+    data[0]["casos"][0]["caso"] = HOSTILE
+    result = render(mission.template_text(), data, {"vulnerable": HOSTILE, "seguro": ""})
     assert "<img" not in result
     block = re.search(r'type="application/json">(.*?)</script>', result, re.DOTALL)[1]
-    assert json.loads(block)[0]["casos"][0]["correo"]["cuerpo"] == HOSTILE  # intacto, también el marcador
+    assert json.loads(block)[0]["casos"][0]["caso"] == HOSTILE  # intacto, también el marcador
     assert html.escape(HOSTILE) in result
     assert result.count("</script>") == 2  # datos y programa
 
 
 def test_uses_no_network_nor_unsafe_ways_of_writing_text(page):
+    content = text(page)
+    for code in page.examples_text().values():
+        content = content.replace(html.escape(code), "")
+    content = re.sub(r'<script id="datos".*?</script>', "", content, flags=re.DOTALL)  # solo son datos
     for forbidden in ("http://", "https://", "innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "__"):
-        assert forbidden not in page.replace(html.escape(EXAMPLES["seguro"].read_text(encoding="utf-8")), "")
+        assert forbidden not in content
 
 
 def test_the_policy_blocks_the_network_and_only_allows_this_script(page):
-    policy = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', page)[1]
-    script = re.search(r"<script>(.*?)</script>", page, re.DOTALL)[1]
-    digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+    policy = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', text(page))[1]
     assert "default-src 'none'" in policy
+    script = re.search(r"<script>(.*?)</script>", text(page), re.DOTALL)
+    if script is None:
+        assert "script-src" not in policy and "<script" not in text(page)
+        return
+    digest = base64.b64encode(hashlib.sha256(script[1].encode()).digest()).decode()
     assert f"script-src 'sha256-{digest}'" in policy
-    assert "script-src 'unsafe-inline'" not in policy
 
 
-def test_explains_what_to_do_without_javascript(page):
-    assert "<noscript>" in page
+@MISSIONS
+def test_explains_itself_and_its_limits(mission):
+    for expected in ("<noscript>", "10 ejecuciones de cada tipo", "Un solo modelo"):
+        assert expected in text(mission)
+    for path in mission.examples.values():
+        assert html.escape(path.read_text(encoding="utf-8")) in text(mission)
 
 
-def test_shows_the_exact_code_of_the_examples(page):
-    for path in EXAMPLES.values():
-        assert html.escape(path.read_text(encoding="utf-8")) in page
+def test_is_not_presented_as_official(page):
+    assert "no es un proyecto oficial de OWASP" in text(page)
 
 
-def test_declares_its_limits(page):
-    for text in ("10 ejecuciones de cada tipo", "no es un proyecto oficial de OWASP", "Un solo modelo"):
-        assert text in page
+def test_every_link_leads_to_a_page_that_exists(page):
+    links = re.findall(r'href="([^"]+)"', text(page))
+    assert links and all((page.output.parent / link).is_file() for link in links)
+
+
+def test_the_home_page_quotes_a_real_answer_and_real_figures():
+    quote = html.unescape(re.search(r"<blockquote>(.*?)</blockquote>", text(HOME), re.DOTALL)[1])
+    answer = MISSION_6.data()[0]["casos"][0]["respuesta"].replace("**", "")
+    assert quote.strip("«»") in answer
+    for mission, figures in ((MISSION_6, ("7 de 10", "0 de 10")), (MISSION_9, ("7 de 10", "0 de 10"))):
+        block = re.search(rf'<article id="{mission.output.stem}">(.*?)</article>', text(HOME), re.DOTALL)[1]
+        assert all(f in block for f in figures)

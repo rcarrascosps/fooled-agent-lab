@@ -252,7 +252,7 @@ def test_replay_keeps_original_version_and_error(fake, tmp_path, capsys):  # noq
 
 
 @pytest.mark.parametrize("change,expected", [
-    (lambda d: d.pop("mision"), "misión 9"), (lambda d: d.update(defensas=["magia"]), "magia"),
+    (lambda d: d.pop("mision"), "misiones 6 y 9"), (lambda d: d.update(defensas=["magia"]), "magia"),
 ])
 def test_replay_explains_why_a_file_cannot_be_used(fake, tmp_path, capsys, change, expected):  # noqa: F811
     record(tmp_path / "a.json", n="1")

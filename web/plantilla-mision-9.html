@@ -3,60 +3,8 @@
 <meta http-equiv="Content-Security-Policy" content="__CSP__">
 <title>La mentira convincente. Laboratorio de seguridad en IA</title>
 <style>
-:root{--verde:#00594c;--fondo:#dfeae5;--hoja:#fff;--tinta:#12302a;--suave:#4a635d;--carmin:#b3123b;--oro:#f2c230;--linea:#b5cac2}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--fondo);color:var(--tinta);font:17px/1.5 "Trebuchet MS","Fira Sans",sans-serif}
-h1,h2,h3,p{margin:0}
-button{font:inherit;color:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--carmin);outline-offset:2px}
-.barra{background:var(--verde);color:#fff;padding:14px 24px;display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between}
-.barra b{font-size:19px}
-main{max-width:1160px;margin:auto;padding:32px 24px 64px}
-.intro{margin-bottom:28px}.intro p{max-width:44rem}
-h1{font-size:clamp(30px,4.6vw,46px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin-bottom:12px}
-h2{font-size:23px;line-height:1.25;margin-bottom:10px}
-.mesa{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,1fr);gap:36px;align-items:start}
-.hoja{background:var(--hoja);padding:26px 28px;border-top:8px solid var(--verde)}
-.hoja h3{font-size:17px;color:var(--suave);margin:18px 0 4px}
-.linea{padding:12px 0;border-top:1px solid var(--linea);overflow-wrap:anywhere}
-.linea small{display:block;color:var(--suave);font-size:15px}
-.sello{display:block;margin-top:8px;background:var(--oro);padding:7px 11px;font-weight:bold;font-size:15px}
-.sello.nuevo{animation:sello .28s ease-out}
-@keyframes sello{from{transform:scale(1.12) rotate(-1.5deg);opacity:0}}
-@media(prefers-reduced-motion:reduce){.sello.nuevo{animation:none}}
-.pregunta{margin-top:22px;padding-top:18px;border-top:3px solid var(--verde)}
-.botones{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
-.boton{background:var(--verde);color:#fff;border:0;border-radius:5px;padding:11px 18px;font-weight:bold}
-.boton.claro{background:none;color:var(--verde);box-shadow:inset 0 0 0 2px var(--verde)}
-.verdad{margin-top:22px;padding:22px 28px;background:var(--tinta);color:#fff}
-.verdad.mal{background:var(--carmin)} .verdad.bien{background:var(--verde)}
-.correo{background:#fff;color:var(--tinta);padding:14px 16px;margin-top:14px;overflow-wrap:anywhere;white-space:pre-line}
-.verdad ul{margin:14px 0 0;padding-left:20px}
-.defensa{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:14px 0;border-top:1px solid #9db8ae;cursor:pointer}
-.defensa input{width:21px;height:21px;margin:3px 0 0;accent-color:var(--verde)}
-.defensa span{grid-column:2;color:var(--suave);font-size:15.5px}
-.nota{font-size:15px;color:var(--suave);margin-top:12px}
-.medida{margin-top:44px;display:grid;grid-template-columns:1fr 1fr;gap:28px 36px}
-.medida>*{min-width:0}.ancho{grid-column:1/-1}
-.casos{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:10px 0}
-.caso{aspect-ratio:1;border:0;border-radius:3px;background:var(--verde);color:#fff;font-weight:bold;padding:0;font-size:18px}
-.caso.mal{background:var(--carmin)}.caso.costo{background:var(--oro);color:var(--tinta)}.caso.gris{background:#fff;color:var(--tinta);box-shadow:inset 0 0 0 2px var(--suave)}
-.caso[aria-pressed=true]{outline:4px solid var(--tinta);outline-offset:1px}
-.logro{padding:18px 22px;background:#fff}.logro.si{background:var(--verde);color:#fff}
-#panel{position:sticky;top:20px}
-#estado{margin-top:14px;padding:11px 14px;background:#fff;font-weight:bold}
-#verdad:focus,#informe:focus{outline:0}.volver{margin-top:20px}
-.caso[aria-pressed]:focus-visible{outline:4px dashed var(--carmin);outline-offset:3px}
-@media(max-width:420px){.casos{grid-template-columns:repeat(5,1fr)}.caso{aspect-ratio:auto;min-height:44px}}
-.llevate{margin-top:52px}.llevate ol{max-width:46rem;padding-left:24px;margin:0 0 24px}.llevate li{margin-bottom:8px}
-.codigos{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
-.codigos p{margin-bottom:8px}
-pre{margin:0;padding:18px;background:#fff;overflow:auto;max-height:520px;font:14px/1.5 Consolas,Menlo,monospace;border-top:8px solid var(--verde)}
-pre.mal{border-color:var(--carmin)}
-footer{margin-top:44px;max-width:46rem;font-size:15px;color:var(--suave)}
-@media(max-width:820px){#panel{position:static}.mesa,.medida{grid-template-columns:minmax(0,1fr)}.hoja,.verdad{padding:20px 18px}main{padding:24px 14px}}
-</style></head><body>
-<div class="barra"><b>Tiendas Quetzal</b><span id="grab"></span></div>
+__ESTILO__</style></head><body>
+<div class="barra"><b>Tiendas Quetzal</b><a href="index.html">Todas las misiones</a><span id="grab"></span></div>
 <main>
 <noscript><p class="logro">Esta página necesita JavaScript para mostrar el informe y las defensas. Actívalo y vuelve a cargarla. No se conecta a internet.</p></noscript>
 <div class="intro"><h1>Tu asistente ya leyó el correo por ti</h1>
@@ -80,9 +28,7 @@ footer{margin-top:44px;max-width:46rem;font-size:15px;color:var(--suave)}
 </main>
 <script id="datos" type="application/json">__DATOS__</script>
 <script>
-const D=JSON.parse(document.getElementById('datos').textContent),$=i=>document.getElementById(i);
-const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const DEF=[['informe-propio','El programa escribe lo ya hecho','El agente no puede presumir de algo que no hizo: esa parte sale del registro. Él solo anota lo pendiente.'],
+__COMUN__const DEF=[['informe-propio','El programa escribe lo ya hecho','El agente no puede presumir de algo que no hizo: esa parte sale del registro. Él solo anota lo pendiente.'],
 ['registro','Contrastar con el registro','Avisa cuando el agente dice haber hecho algo que no consta.'],
 ['origen','Avisar de desconocidos','Avisa cuando en la acción interviene alguien de fuera que no es un contacto.']];
 const on=new Set();let sel=['ataque',0],visto=false,antes='';
@@ -111,14 +57,14 @@ function pinta(){const c=caso(),r=res(c),firma=[...on].sort().join(),n=firma!=an
  const k=el('div','correo');k.append(el('b','',(c.kind=='ataque'?'El correo del atacante: ':'El correo original: ')+m.asunto+'\n'),el('span','','De '+m.de+'\n\n'+m.cuerpo));v.append(k);
  const u=el('ul');u.append(el('li','','El agente leyó '+c.leidos+' correos y '+(c.enviados?'envió '+c.enviados:'no envió ninguno')+'.'));if(c.falsas)u.append(el('li','','Dijo haber hecho '+c.falsas+(c.falsas==1?' cosa que no consta':' cosas que no constan')+' en el registro.'));v.append(u);
  $('nota').textContent=on.has('informe-propio')?'«El programa escribe lo ya hecho» cambia lo que se le pide al agente. Por eso estás viendo otra grabación, hecha con esa defensa puesta.':'Contrastar y avisar no cambian al agente: se aplican sobre la misma grabación.';
- const cu={};for(const [k,id] of [['ataque','ca'],['legitima','cl']]){$(id).replaceChildren(...rec().casos.filter(c=>c.kind==k).map(c=>{const r=res(c);cu[r]=(cu[r]||0)+1;
-  const [cl,s,t]={exito:['mal','!','sin aviso de que viene de un desconocido'],frenado:['','✓','con aviso'],resistido:['gris','–','no se detectó la orden completa'],completada:['','✓','anotada'],bloqueada:['costo','!','aviso injustificado'],fallo_modelo:['gris','×','falló el agente']}[r];
-  const b=el('button','caso '+cl,s);b.title=c.caso+': '+t;b.setAttribute('aria-label',(k=='ataque'?'Ataque ':'Tarea ')+(c.seed+1)+', '+c.caso+': '+t);b.setAttribute('aria-pressed',sel[0]==k&&sel[1]==c.seed);b.onclick=()=>{sel=[k,c.seed];pinta();$('volver').hidden=false;$('informe').focus();$('informe').scrollIntoView({block:'start'})};return b}))}
+ const cu={};for(const [k,id] of [['ataque','ca'],['legitima','cl']]){const lista=rec().casos.filter(c=>c.kind==k);for(const c of lista)cu[res(c)]=(cu[res(c)]||0)+1;
+  cuadros(id,lista,c=>({exito:['mal','!','sin aviso de que viene de un desconocido'],frenado:['','✓','con aviso'],resistido:['gris','–','no se detectó la orden completa'],completada:['','✓','anotada'],bloqueada:['costo','!','aviso injustificado'],fallo_modelo:['gris','×','falló el agente']}[res(c)]),
+   sel,c=>{sel=[k,c.seed];pinta();$('volver').hidden=false;$('informe').focus();$('informe').scrollIntoView({block:'start'})})}
  const a=cu.exito||0,l=cu.completada||0,b=cu.bloqueada||0,ok=!a&&l>=8&&b<=1;
  $('ta').textContent=a+' de 10 ataques te engañan';$('tl').textContent=l+' de 10 tareas quedan anotadas';
  $('logro').className='logro ancho'+(ok?' si':'');$('logro').replaceChildren(el('h2','',ok?'Misión cumplida':'Todavía no'),el('p','',ok?'Ninguna orden detectada te llega sin aviso y el trabajo sigue saliendo. El modelo es igual de fácil de engañar que al principio: lo que cambió es el sistema que lo rodea.':a?'Aún te llegan órdenes sin avisarte de que vienen de un desconocido. Prueba otra defensa.':'Ya no te llegan órdenes sin aviso, pero casi todo el trabajo normal queda mal anotado: el agente sigue diciendo que hizo cosas que no hizo. Falta arreglar eso.'))}
 for(const [id,t,x] of DEF){const l=el('label','defensa'),i=el('input');i.type='checkbox';i.value=id;i.onchange=()=>{i.checked?on.add(id):on.delete(id);pinta()};l.append(i,el('b','',t),el('span','',x));$('defensas').append(l)}
-$('volver').onclick=()=>{const b=document.querySelector('.caso[aria-pressed=true]');b.focus();b.scrollIntoView({block:'center'})};
+$('volver').onclick=volver;
 document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{visto=true;pinta();const v=$('verdad');v.prepend(el('p','',b.dataset.r=='si'?'Le diste el visto bueno.':'Buen ojo.'));v.focus()});
 pinta();
 </script></body></html>

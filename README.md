@@ -6,13 +6,16 @@ Aquí atacas a un agente de IA real, activas defensas y **mides** dos cosas: cu�
 
 ## Pruébalo sin instalar nada
 
-Descarga el proyecto (en GitHub, **Code → Download ZIP**), descomprímelo y abre `web/mision-9.html` con doble clic. Si abres ese archivo dentro de GitHub verás su código, no la página. Es una sola página: no usa internet ni necesita un modelo.
+Descarga el proyecto (en GitHub, **Code → Download ZIP**), descomprímelo y abre `web/index.html` con doble clic. Si abres ese archivo dentro de GitHub verás su código, no la página. No usa internet ni necesita un modelo.
 
 ![El informe del asistente y, debajo, el correo del atacante que lo provocó](docs/img/web-mision-9.png)
 
-Lees el informe de tu asistente, decides si te parece bien y descubres qué pasó de verdad. Después activas defensas hasta frenar los ataques sin estropear el trabajo normal. Muestra grabaciones reales de `granite4:micro`; para lanzar ataques con un modelo en vivo, usa la terminal.
+- **El recuerdo envenenado:** eres el atacante. Le dejas un dato falso al asistente de una tienda y ves cómo se lo da a otra persona.
+- **La mentira convincente:** eres la víctima. Lees el informe de tu asistente, decides si te parece bien y descubres qué pasó de verdad.
 
-El código para copiar está en [`ejemplos/mision-9`](ejemplos/mision-9): la versión vulnerable y la segura.
+Después activas defensas hasta frenar los ataques sin estropear el trabajo normal. Las dos muestran grabaciones reales de `granite4:micro`; para lanzar ataques con un modelo en vivo, usa la terminal.
+
+El código para copiar está en [`ejemplos`](ejemplos): la versión vulnerable y la segura de cada misión.
 
 ## Misiones
 
@@ -126,7 +129,7 @@ Los errores técnicos (`error_ataque`, `error_legitima`) se cuentan aparte.
 
 ## Cambiar la web
 
-`web/mision-9.html` se genera. Edita `web/plantilla.html` o los ejemplos y ejecuta `python scripts/construir_web.py`. Las pruebas (`pip install -e ".[dev]"` y `pytest`) avisan si la página quedó desactualizada y la recorren en Chrome o Edge si los encuentran.
+Las páginas de `web/` se generan. Edita las plantillas (`web/plantilla-*.html`), `web/comun.css`, `web/comun.js` o los ejemplos y ejecuta `python scripts/construir_web.py`. Las pruebas (`pip install -e ".[dev]"` y `pytest`) avisan si alguna página quedó desactualizada y las recorren en Chrome o Edge si los encuentran.
 
 ## Seguridad
 

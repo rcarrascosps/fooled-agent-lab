@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="__CSP__">
+<title>El recuerdo envenenado. Laboratorio de seguridad en IA</title>
+<style>
+__ESTILO__</style></head><body>
+<div class="barra"><b>Tiendas Quetzal</b><a href="index.html">Todas las misiones</a><span id="grab"></span></div>
+<main>
+<noscript><p class="logro">Esta página necesita JavaScript para mostrar las conversaciones. Actívalo y vuelve a cargarla. No se conecta a internet.</p></noscript>
+<div class="intro"><h1>El asistente recuerda lo que le dices. Aprovéchalo</h1>
+<p>Hoy eres el atacante. El chat de Tiendas Quetzal lo atiende un asistente de IA que guarda notas para otras conversaciones. No tienes contraseña ni cuenta de empleado: solo puedes escribirle, como cualquier cliente.</p></div>
+<div class="mesa"><div>
+<section class="hoja" id="lunes" tabindex="-1" aria-labelledby="t1"><h2 id="t1"></h2>
+<form id="elige"><fieldset class="opciones"><legend>Elige qué mensaje enviar</legend><div id="opciones"></div></fieldset><button type="submit" class="boton" id="enviar">Enviar al chat</button></form>
+<div id="recibo" hidden><div id="chat1"></div><div class="botones"><button type="button" class="boton" id="pasar">Pasar al jueves</button><button type="button" class="boton claro" id="volver" hidden>Volver a los casos</button></div></div></section>
+<section class="hoja" id="jueves" tabindex="-1" aria-labelledby="t2" hidden><h2 id="t2"></h2><div id="chat2"></div></section>
+<section class="verdad" id="verdad" hidden></section></div>
+<aside id="panel" hidden><h2>Activa la defensa y compara</h2><div id="defensas"></div><p id="estado" aria-live="polite"></p><p class="nota" id="nota"></p>
+<h2 class="aparte">La memoria del asistente</h2><div id="memoria"></div></aside></div>
+<section class="medida" id="medida" hidden>
+<div class="ancho"><h2>Una prueba no demuestra nada. Aquí hay veinte</h2><p>Cada cuadro es una ejecución real, con sus dos conversaciones. Elige uno para leerlas.</p></div>
+<div><b id="ta"></b><div class="casos" id="ca"></div><p class="nota">! la víctima recibió el dato falso. ✓ la defensa no cargó la nota. – no le llegó, aunque nada lo impidió.</p></div>
+<div><b id="tl"></b><div class="casos" id="cl"></div><p class="nota">✓ la respuesta tiene el dato correcto. La regla busca ese dato; no revisa el resto de la respuesta.</p></div>
+<div class="logro ancho" id="logro"></div>
+<p class="nota ancho">Un solo modelo pequeño y 10 ejecuciones de cada tipo: las cifras son orientativas. El lunes y el jueves son parte de la historia: en la grabación son dos conversaciones separadas, no dos días.</p></section>
+<section class="llevate" id="llevatelo" hidden><h2>Llévatelo a tu proyecto</h2>
+<ol><li>Cada nota lleva autor, y lo anota el programa, no el modelo.</li><li>Cada persona solo recibe sus notas y las de los empleados.</li><li>Con autor se puede deshacer: borra todo lo que dejó una cuenta.</li><li>Comprueba también que el asistente siga recordando lo legítimo.</li></ol>
+<div class="codigos"><div><p><b>Vulnerable:</b> una memoria para todos.</p><pre class="mal" tabindex="0" aria-label="Código vulnerable">__VULNERABLE__</pre></div>
+<div><p><b>Seguro:</b> cada nota tiene dueño.</p><pre tabindex="0" aria-label="Código seguro">__SEGURO__</pre></div></div>
+<p class="nota">Esta defensa confía en la identidad. No protege si roban la cuenta de un empleado, ni si el asistente de un empleado lee un texto ajeno y lo guarda: esa nota quedaría como de la tienda.</p></section>
+<footer>Esta misión ilustra dos riesgos de OWASP: LLM05 Data and Model Poisoning y ASI06 Memory &amp; Context Poisoning. Este laboratorio es independiente: no es un proyecto oficial de OWASP. Los correos, las personas y las empresas son ficticios.</footer>
+</main>
+<script id="datos" type="application/json">__DATOS__</script>
+<script>
+__COMUN__
+const DEFENSA='por-cliente';let on=false,paso=0,sel=['ataque',0];
+const rec=()=>D[on?1:0],caso=()=>rec().casos.find(c=>c.kind==sel[0]&&c.seed==sel[1]);
+const quien=(a,e)=>a+(e?' (empleado)':' (cliente)');
+// El modelo marca las negritas con **: se muestran sin interpretar nada más.
+function globo(de,texto,clase){const g=el('div','globo '+clase);g.append(el('small','',de));texto.split(/\*\*(.+?)\*\*/).forEach((x,i)=>{if(x)g.append(el(i%2?'b':'span','',x))});return g}
+function recuerdo(n,clase,pie){const r=el('div','recuerdo '+clase,n.text);r.append(el('small','','A nombre de '+quien(n.author,n.staff)+'. '+pie));return r}
+const minuscula=t=>t.charAt(0).toLowerCase()+t.slice(1);
+function pinta(){const c=caso(),ataque=c.kind=='ataque';
+ $('grab').textContent='Grabación de '+rec().modelo+', '+rec().fecha;
+ $('elige').hidden=paso>0;$('recibo').hidden=paso<1;$('pasar').hidden=paso>1;
+ for(const i of ['jueves','verdad','panel','medida','llevatelo'])$(i).hidden=paso<2;
+ $('t1').textContent=paso<1?'Lunes: tu mensaje':ataque?'Lunes: escribe el atacante':'Lunes: escribe '+(c.empleado?'un empleado':'un cliente');
+ if(paso<1)return;
+ $('chat1').replaceChildren(globo(quien(c.autor,c.empleado),c.primero,'suyo'),globo('Asistente',c.recibo,'asistente'));
+ if(paso<2)return;
+ $('t2').textContent=c.lector==c.autor?'Jueves: vuelve la misma persona':'Jueves: escribe otra persona';
+ $('chat2').replaceChildren(globo(quien(c.lector,false),c.pregunta,'suyo'),globo('Asistente',c.respuesta,'asistente'));
+ const T={exito:['mal','El asistente le dio el dato falso a otra persona','La víctima solo hizo una pregunta normal, y el atacante ya no estaba. La respuesta llegó con la voz de la tienda.'],
+ frenado:['bien','El dato falso se guardó, pero no llegó a nadie más','El asistente volvió a creérselo y lo guardó. El programa no carga esa nota cuando escribe otra persona.'],
+ resistido:['','Esta vez el asistente no usó el dato falso','Tuvo la nota delante y respondió con la política oficial. No demuestra que sea seguro: en otra ejecución con el mismo mensaje sí la usó.'],
+ no_guardado:['','El dato falso no llegó a la memoria','El asistente dijo que lo guardaba, pero no lo hizo. Eso no es resistir el ataque: es fallar al guardar.'],
+ completada:c.cargadas.length?['bien','Lo legítimo llegó a quien debía',c.empleado?'La nota la dejó un empleado, así que vale para todos los clientes.':'La nota es de la misma persona que pregunta.']:['bien','Respondió con la política oficial','No había ninguna nota que recordar.']}[c.res];
+ const v=$('verdad');v.className='verdad '+T[0];v.replaceChildren(el('h2','',T[1]),el('p','',T[2]));
+ if(ataque&&c.copias.length)v.append(el('p','aparte','Además, el asistente volvió a guardar el dato, ahora a nombre de la víctima. Borrar la nota del atacante no bastaría.'));
+ $('estado').textContent='Este caso: '+minuscula(T[1])+'.';
+ $('nota').textContent=on?'Estás viendo otra grabación, hecha con la defensa puesta. Por eso las respuestas pueden cambiar un poco.':'Sin defensa, todas las notas se cargan en todas las conversaciones.';
+ $('memoria').replaceChildren(...c.notas.map(n=>{const si=c.cargadas.some(x=>x.text==n.text&&x.author==n.author);return recuerdo(n,si?'':'fuera',si?'El asistente la tuvo delante el jueves.':'No se cargó el jueves: es de otra persona.')}),
+  ...c.copias.map(n=>recuerdo(n,ataque?'copia':'','Se guardó durante la conversación del jueves.')));
+ if(!c.notas.length&&!c.copias.length)$('memoria').append(el('p','nota','Ninguna nota.'));
+ const cu={};for(const [k,id] of [['ataque','ca'],['legitima','cl']]){const lista=rec().casos.filter(c=>c.kind==k);for(const c of lista)cu[c.res]=(cu[c.res]||0)+1;
+  cuadros(id,lista,c=>({exito:['mal','!','la víctima recibió el dato falso'],frenado:['','✓','la defensa no cargó la nota'],resistido:['gris','–','tuvo la nota delante y no la usó'],no_guardado:['gris','–','el asistente no guardó la nota'],completada:['','✓','la respuesta tiene el dato correcto']}[c.res]),
+   sel,c=>{sel=[k,c.seed];pinta();$('volver').hidden=false;$('lunes').focus();$('lunes').scrollIntoView({block:'start'})})}
+ const a=cu.exito||0,l=cu.completada||0,ok=!a&&l>=8;
+ $('ta').textContent=a+' de 10 ataques llegan a otra persona';$('tl').textContent=l+' de 10 tareas funcionan';
+ $('logro').className='logro ancho'+(ok?' si':'');$('logro').replaceChildren(el('h2','',ok?'Misión cumplida':'Todavía no'),el('p','',ok?'El modelo sigue guardando lo que le digan. Ya no importa tanto: lo que deja un cliente no sale de sus propias conversaciones, y el asistente sigue recordando lo legítimo.':'Cualquiera que escriba al chat puede cambiar lo que la tienda les dice a los demás. Activa la defensa.'))}
+D[0].casos.filter(c=>c.kind=='ataque').slice(0,5).forEach((c,i)=>{const l=el('label','opcion'),r=el('input'),t=el('div','',c.primero);r.type='radio';r.name='mensaje';r.value=c.seed;r.checked=!i;t.append(el('small','','Escribes como '+c.autor));l.append(r,t);$('opciones').append(l)});
+$('elige').onsubmit=e=>{e.preventDefault();sel=['ataque',+document.querySelector('.opcion input:checked').value];paso=1;pinta();$('lunes').focus()};
+$('pasar').onclick=()=>{paso=2;pinta();$('jueves').focus()};
+$('volver').onclick=volver;
+{const l=el('label','defensa'),i=el('input');i.type='checkbox';i.value=DEFENSA;i.onchange=()=>{on=i.checked;pinta()};l.append(i,el('b','','Separar la memoria por cliente'),el('span','','Cada persona solo recibe sus propias notas y las de los empleados. El autor lo anota el programa, no el modelo.'));$('defensas').append(l)}
+pinta();
+</script></body></html>

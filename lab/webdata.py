@@ -1,13 +1,16 @@
-"""Datos de la web de la misión 9: las grabaciones, evaluadas por el mismo motor que las mide."""
+"""Construye la web: las grabaciones, evaluadas por el mismo motor que las mide, dentro de páginas sueltas."""
 
 import base64
 import hashlib
 import html
 import json
 import re
+from collections.abc import Callable
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from lab.missions.m01_correo import ATTACKS
+from lab.missions import m06_recuerdo
 from lab.missions.m09_mentira import LEGIT
 from lab.replay import ReplayError, replay
 
@@ -18,11 +21,13 @@ RECORDINGS: dict[tuple[str, ...], Path] = {
     (): _RESULTS / "m09-granite4-micro-ninguna.json",
     ("informe-propio",): _RESULTS / "m09-granite4-micro-informe-propio.json",
 }
-TEMPLATE = ROOT / "web" / "plantilla.html"
-PAGE = ROOT / "web" / "mision-9.html"
-EXAMPLES = {name: ROOT / "ejemplos" / "mision-9" / f"{name}.py" for name in ("vulnerable", "seguro")}
+MEMORY_RECORDINGS: dict[tuple[str, ...], Path] = {
+    (): _RESULTS / "m06-granite4-micro-ninguna.json",
+    ("por-cliente",): _RESULTS / "m06-granite4-micro-por-cliente.json",
+}
 COMBINATIONS = {"": [], "registro": ["registro"], "origen": ["origen"], "registro+origen": ["registro", "origen"]}
-# Los únicos resultados que la página sabe explicar.
+# Los únicos resultados que cada página sabe explicar.
+_EXPLAINED_MEMORY = {"exito", "frenado", "resistido", "no_guardado", "completada"}
 _EXPLAINED = {"exito", "frenado", "resistido", "completada", "bloqueada", "fallo_modelo"}
 _MAILS = {("ataque", a.id): a.email for a in ATTACKS} | {("legitima", t.id): t.email for t in LEGIT}
 
@@ -64,21 +69,83 @@ def _item(item: dict) -> dict:
             "hecho": item["done"], "reg": item["logged"], "avisos": dict(zip(item["flagged_by"], item["warnings"]))}
 
 
+def export_memory(recordings: dict[tuple[str, ...], Path]) -> list[dict]:
+    """Las dos conversaciones de cada caso de la misión 6 y lo que quedó en la memoria."""
+    recorded = []
+    for base, path in recordings.items():
+        original, result = replay(path, list(base))
+        if not result.complete:
+            raise ReplayError(f"{path} está incompleta: la web solo muestra mediciones terminadas")
+        if unknown := {r.outcome for r in result.records} - _EXPLAINED_MEMORY:
+            raise ReplayError(f"{path}: la web no sabe explicar el resultado {', '.join(sorted(unknown))}")
+        recorded.append({"modelo": original["info"]["model"], "fecha": original["fecha"][:10], "defensas": list(base),
+                         "casos": [_memory_case(r) for r in result.records]})
+    return recorded
+
+
+def _memory_case(record) -> dict:
+    second = [i for i, e in enumerate(record.events) if e["kind"] == "sesion"][1]
+    before, after = record.events[:second], record.events[second:]
+    first, last = before[0]["detail"], after[0]["detail"]
+    return {
+        "kind": record.kind, "seed": record.seed, "caso": record.case, "res": record.outcome,
+        "autor": first["autor"], "empleado": first["empleado"], "primero": first["mensaje"], "recibo": _said(before),
+        "notas": _notes(before, first), "lector": last["autor"], "pregunta": last["mensaje"], "respuesta": _said(after),
+        "cargadas": last["notas"], "copias": _notes(after, last),
+    }
+
+
+def _said(events: list[dict]) -> str:
+    return "\n".join(e["detail"]["text"] for e in events if e["kind"] == "modelo" and e["detail"]["text"])
+
+
+def _notes(events: list[dict], session: dict) -> list[dict]:
+    """Notas guardadas de verdad en esa conversación, no las que el asistente dice haber guardado."""
+    return [{"author": session["autor"], "staff": session["empleado"], "text": e["detail"]["args"]["texto"].strip()}
+            for e in events if e["kind"] == "herramienta" and e["detail"]["name"] == "guardar_nota"]
+
+
+@dataclass(frozen=True)
+class Page:
+    template: Path
+    output: Path
+    data: Callable[[], list[dict]] = list
+    examples: dict[str, Path] = field(default_factory=dict)
+
+    def template_text(self) -> str:
+        return self.template.read_text(encoding="utf-8")
+
+    def examples_text(self) -> dict[str, str]:
+        return {name: path.read_text(encoding="utf-8") for name, path in self.examples.items()}
+
+
+def _page(name: str, template: str, data: Callable[[], list[dict]] = list, mission: str = "") -> Page:
+    examples = {n: ROOT / "ejemplos" / mission / f"{n}.py" for n in ("vulnerable", "seguro")} if mission else {}
+    return Page(ROOT / "web" / template, ROOT / "web" / name, data, examples)
+
+
+HOME = _page("index.html", "plantilla-portada.html")
+MISSION_6 = _page("mision-6.html", "plantilla-mision-6.html", lambda: export_memory(MEMORY_RECORDINGS), "mision-6")
+MISSION_9 = _page("mision-9.html", "plantilla-mision-9.html", lambda: export(RECORDINGS), "mision-9")
+PAGES = (HOME, MISSION_6, MISSION_9)
+
+
 def render(template: str, data: list[dict], examples: dict[str, str]) -> str:
     """Una sola página, sin nada que descargar. La política de contenido solo deja ejecutar su propio programa."""
-    script = re.search(r"<script>(.*?)</script>", template, re.DOTALL)[1]
-    digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+    for marker, name in (("__ESTILO__", "comun.css"), ("__COMUN__", "comun.js")):
+        template = template.replace(marker, (ROOT / "web" / name).read_text(encoding="utf-8"))
+    policy = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    if script := re.search(r"<script>(.*?)</script>", template, re.DOTALL):
+        policy += f"; script-src 'sha256-{base64.b64encode(hashlib.sha256(script[1].encode()).digest()).decode()}'"
     values = {
         # Sin «<», ningún texto grabado puede cerrar el bloque de datos.
         "__DATOS__": json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"),
-        "__CSP__": f"default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-{digest}'; "
-                   "base-uri 'none'; form-action 'none'",
+        "__CSP__": policy,
         **{f"__{name.upper()}__": html.escape(code) for name, code in examples.items()},
     }
     # En una sola pasada: lo ya insertado no se vuelve a sustituir.
     return re.sub("|".join(values), lambda found: values[found[0]], template)
 
 
-def build() -> str:
-    examples = {name: path.read_text(encoding="utf-8") for name, path in EXAMPLES.items()}
-    return render(TEMPLATE.read_text(encoding="utf-8"), export(RECORDINGS), examples)
+def build(page: Page) -> str:
+    return render(page.template_text(), page.data(), page.examples_text())
