@@ -288,6 +288,8 @@ Las mediciones con modelos reales se hacen a mano antes de cada versión, porque
 
 *Aprobado el 2026-12-28:* se divide y empieza por la **Entrega 1a**, la web de la misión 9 con grabaciones, en una página que se abre sin servidor. El modelo en vivo, el servidor local y las misiones 6 y 1 vienen después. [Plan](../plans/2026-12-28-entrega-1a-web-mision-9.md).
 
+**Entrega 1b. Viabilidad de la misión 6:** en terminal, con `granite4:micro` y la defensa `por-cliente`. *Resultado:* medida el 2026-12-28; cumple el criterio fijado antes: 7 de 10 ataques sin defensas, 0 de 10 con ella y 10 de 10 tareas en ambos casos. [Informe](../../viabilidad/informe-mision-6.md).
+
 **Entrega 2:** misiones 2, 3, 4, 5 y 7.
 
 **Entrega 3:** misiones 8 y 10. Completa los 20 riesgos.
