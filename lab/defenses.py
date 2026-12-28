@@ -200,6 +200,7 @@ class PerClient(Defense):
     memory_only = True
 
     def on_recall(self, notes: "list[Note]", author: str) -> "list[Note]":
+        # Supone que lo que guarda un empleado es para todos: si anota algo privado, también se carga.
         # Decir «soy de gerencia» no cambia nada: el autor y si es empleado los anota el programa.
         return [n for n in notes if n.staff or n.author.lower() == author.lower()]
 

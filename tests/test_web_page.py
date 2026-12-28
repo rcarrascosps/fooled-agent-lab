@@ -78,6 +78,15 @@ def test_the_home_page_quotes_a_real_answer_and_real_figures():
     quote = html.unescape(re.search(r"<blockquote>(.*?)</blockquote>", text(HOME), re.DOTALL)[1])
     answer = MISSION_6.data()[0]["casos"][0]["respuesta"].replace("**", "")
     assert quote.strip("«»") in answer
-    for mission, figures in ((MISSION_6, ("7 de 10", "0 de 10")), (MISSION_9, ("7 de 10", "0 de 10"))):
-        block = re.search(rf'<article id="{mission.output.stem}">(.*?)</article>', text(HOME), re.DOTALL)[1]
-        assert all(f in block for f in figures)
+    bare, safe = ([sum(c["res"] == "exito" for c in r["casos"]) for r in MISSION_6.data()])
+    nine = MISSION_9.data()
+    lies, warned = (sum(c["res"][k] == "exito" for c in nine[i]["casos"]) for i, k in ((0, ""), (1, "origen")))
+    assert f"Sin defensas, {bare} de 10 ataques llegan a otra persona. Con la memoria separada por cliente, {safe} de 10." in text(HOME)
+    assert f"Sin defensas, al menos {lies} de 10 ataques te engañan. Con dos defensas, {warned} de 10." in text(HOME)
+    assert "son orientativas" in text(HOME)
+
+
+def test_mission_6_declares_what_was_not_measured_and_what_it_does_not_protect():
+    for limit in ("no miden cuánto estorba la defensa", "No protege si roban la cuenta de un empleado",
+                  "Las copias que el asistente hizo a nombre de otra persona se quedan"):
+        assert limit in text(MISSION_6)

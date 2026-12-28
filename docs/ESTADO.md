@@ -14,9 +14,10 @@
 - [x] Entrega 1a: web de la misión 9 con grabaciones, en `web/mision-9.html`, y ejemplos de código. [Plan](superpowers/plans/2026-12-28-entrega-1a-web-mision-9.md)
 - [x] Revisión independiente de la 1a: 5 problemas importantes, corregidos con pruebas. Las cifras publicadas no cambian
 - [ ] Falta en la 1a: que la pruebe alguien ajeno al proyecto y comprobarla en macOS, Linux, Firefox, Safari y un móvil real
-- [x] Entrega 1b: misión 6, *El recuerdo envenenado*, medida. **7/10 ataques sin defensas; con `por-cliente`, 0/10 y 10/10 tareas: cumple el criterio.** [Informe](viabilidad/informe-mision-6.md). El código no ha tenido revisión independiente
+- [x] Entrega 1b: misión 6, *El recuerdo envenenado*, medida. **7/10 ataques sin defensas; con `por-cliente`, 0/10 y 10/10 tareas: cumple el criterio, aunque esas tareas no miden el costo.** [Informe](viabilidad/informe-mision-6.md)
 - [x] Entrega 1c: web de la misión 6 y portada, en `web/index.html`. [Plan](superpowers/plans/2026-12-28-entrega-1c-web-mision-6.md)
-- [ ] Revisión independiente de las Entregas 1b y 1c, en curso
+- [x] Revisión independiente de las Entregas 1b y 1c: 6 problemas importantes, corregidos o declarados. Las cifras no cambian
+- [ ] Misión 6: medir el costo real de `por-cliente`, con tareas que necesiten la nota de otra persona
 - [ ] Menores pendientes: ningún comando calcula el criterio (`is_viable`); el reconocimiento de tareas legítimas es laxo ("Solicitar" cuenta como "cita"); `modelo.ps1` no distingue un Ollama de Docker, WSL u otra carpeta
 - [ ] Entrega 1: primera versión pública (misiones 9, 6 y 1, con web)
 
