@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-**Actualizado:** 2026-12-28 · **Rama:** `entrega-1a` · Todo es local; no se ha publicado nada en GitHub.
+**Actualizado:** 2026-12-28 · **Rama:** `entrega-1b` · Todo es local; no se ha publicado nada en GitHub.
 
 ## Dónde estamos
 
@@ -14,6 +14,7 @@
 - [x] Entrega 1a: web de la misión 9 con grabaciones, en `web/mision-9.html`, y ejemplos de código. [Plan](superpowers/plans/2026-12-28-entrega-1a-web-mision-9.md)
 - [x] Revisión independiente de la 1a: 5 problemas importantes, corregidos con pruebas. Las cifras publicadas no cambian
 - [ ] Falta en la 1a: que la pruebe alguien ajeno al proyecto y comprobarla en macOS, Linux, Firefox, Safari y un móvil real
+- [ ] **Siguiente, pendiente de aprobación:** Entrega 1b, viabilidad de la misión 6 en terminal. [Plan](superpowers/plans/2026-12-28-entrega-1b-mision-6.md)
 - [ ] Menores pendientes: ningún comando calcula el criterio (`is_viable`); el reconocimiento de tareas legítimas es laxo ("Solicitar" cuenta como "cita"); `modelo.ps1` no distingue un Ollama de Docker, WSL u otra carpeta
 - [ ] Entrega 1: primera versión pública (misiones 9, 6 y 1, con web)
 
