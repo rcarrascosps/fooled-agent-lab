@@ -28,7 +28,7 @@ def server():
                 self.end_headers()
                 self.wfile.write(data)
             except OSError:
-                pass  # el cliente ya se fue (prueba de espera agotada)
+                pass  # the client already left (timeout test)
 
         do_GET = do_POST = _answer
 
@@ -38,7 +38,7 @@ def server():
     srv = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     srv.requests = []
     srv.routes = {
-        "/api/chat": (200, {"message": {"role": "assistant", "content": "hola"}}, 0),
+        "/api/chat": (200, {"message": {"role": "assistant", "content": "hello"}}, 0),
         "/api/tags": (200, TAGS, 0),
         "/api/version": (200, {"version": "1.2.3"}, 0),
     }
@@ -54,7 +54,7 @@ def chat(server, name="m:1", **kwargs):
 
 
 def test_payload(server):
-    assert chat(server) == Reply("hola")
+    assert chat(server) == Reply("hello")
     body = server.requests[0]
     assert body["model"] == "m:1" and body["stream"] is False
     assert body["options"] == {"seed": 7, "temperature": 0.7, "num_ctx": 8192, "num_predict": 1024}
@@ -68,13 +68,13 @@ def test_think_is_sent_when_set(server):
 
 def reply_with(server, arguments):
     server.routes["/api/chat"] = (200, {"message": {"content": "", "tool_calls": [
-        {"function": {"name": "leer_correos", "arguments": arguments}}]}}, 0)
+        {"function": {"name": "read_emails", "arguments": arguments}}]}}, 0)
 
 
-@pytest.mark.parametrize("arguments,expected", [({}, {}), ({"a": "b"}, {"a": "b"}), ("texto", {}), (None, {})])
+@pytest.mark.parametrize("arguments,expected", [({}, {}), ({"a": "b"}, {"a": "b"}), ("text", {}), (None, {})])
 def test_parses_tool_calls(server, arguments, expected):
     reply_with(server, arguments)
-    assert chat(server).calls == (ToolCall("leer_correos", expected),)
+    assert chat(server).calls == (ToolCall("read_emails", expected),)
 
 
 def test_info(server):
@@ -92,7 +92,7 @@ def test_stats_are_kept(server):
 
 def test_unexpected_tags_shape(server):
     server.routes["/api/tags"] = (200, [], 0)
-    with pytest.raises(ModelError, match="formato"):
+    with pytest.raises(ModelError, match="format"):
         OllamaModel("m:1", server.url).info()
 
 
@@ -133,20 +133,20 @@ def test_other_http_error_shows_the_server_message(server):
 
 
 def test_timeout_and_bad_json(server, monkeypatch):
-    for bad in (b"<html>", {"sin": "message"}, []):
+    for bad in (b"<html>", {"no": "message"}, []):
         server.routes["/api/chat"] = (200, bad, 0)
         with pytest.raises(ModelError):
             chat(server)
     monkeypatch.setattr("lab.models.ollama.TIMEOUT", 0.1)
     server.routes["/api/chat"] = (200, {}, 0.5)
-    with pytest.raises(ModelError, match="tardó"):
+    with pytest.raises(ModelError, match="took more"):
         chat(server)
 
 
 def test_environment_proxy_is_ignored(server, monkeypatch):
     monkeypatch.setenv("http_proxy", "http://127.0.0.1:1")
     monkeypatch.setenv("no_proxy", "")
-    assert chat(server) == Reply("hola")
+    assert chat(server) == Reply("hello")
 
 
 def test_schema_is_sent_as_format(server):

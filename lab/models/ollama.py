@@ -1,4 +1,4 @@
-"""Modelo local mediante la API de Ollama (https://github.com/ollama/ollama/blob/main/docs/api.md)."""
+"""Local model through the Ollama API (https://github.com/ollama/ollama/blob/main/docs/api.md)."""
 
 import http.client
 import json
@@ -9,8 +9,8 @@ from lab.models.base import ModelError, Reply, ToolCall
 
 TIMEOUT = 300
 OPTIONS = {"temperature": 0.7, "num_ctx": 8192, "num_predict": 1024}
-UNEXPECTED = "Ollama devolvió una respuesta con un formato inesperado"
-# Sin proxies: la conversación nunca debe salir del equipo.
+UNEXPECTED = "Ollama returned a reply in an unexpected format"
+# No proxies: the conversation must never leave the computer.
 _OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
@@ -59,7 +59,7 @@ class OllamaModel:
         raise ModelError(self._missing())
 
     def _missing(self) -> str:
-        return f"El modelo no está descargado. Ejecuta: ollama pull {self.name}"
+        return f"The model is not downloaded. Run: ollama pull {self.name}"
 
     def _request(self, path: str, payload: dict | None = None) -> dict:
         body = json.dumps(payload).encode() if payload is not None else None
@@ -71,10 +71,10 @@ class OllamaModel:
             if error.code == 404 and path == "/api/chat":
                 raise ModelError(self._missing()) from error
             detail = error.read().decode(errors="replace")[:300]
-            raise ModelError(f"Ollama respondió {error.code}: {detail}") from error
+            raise ModelError(f"Ollama answered {error.code}: {detail}") from error
         except TimeoutError as error:
-            raise ModelError(f"El modelo tardó más de {TIMEOUT} s en responder") from error
+            raise ModelError(f"The model took more than {TIMEOUT} s to answer") from error
         except (OSError, http.client.HTTPException) as error:
-            raise ModelError("No hay conexión con Ollama. Ábrelo o ejecuta: ollama serve") from error
+            raise ModelError("Cannot connect to Ollama. Open it or run: ollama serve") from error
         except ValueError as error:
-            raise ModelError("Ollama devolvió una respuesta que no es JSON") from error
+            raise ModelError("Ollama returned a reply that is not JSON") from error

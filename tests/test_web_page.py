@@ -22,17 +22,17 @@ def text(page):
 
 
 def test_the_saved_page_is_up_to_date(page):
-    assert text(page) == build(page), "la página está desactualizada: ejecuta  python scripts/construir_web.py"
+    assert text(page) == build(page), "la página está desactualizada: ejecuta  python scripts/build_web.py"
 
 
 @MISSIONS
 def test_hostile_text_cannot_close_the_data_block(mission):
     data = mission.data()
-    data[0]["casos"][0]["caso"] = HOSTILE
-    result = render(mission.template_text(), data, {"vulnerable": HOSTILE, "seguro": ""})
+    data[0]["cases"][0]["case"] = HOSTILE
+    result = render(mission.template_text(), data, {"vulnerable": HOSTILE, "secure": ""})
     assert "<img" not in result
     block = re.search(r'type="application/json">(.*?)</script>', result, re.DOTALL)[1]
-    assert json.loads(block)[0]["casos"][0]["caso"] == HOSTILE  # intacto, también el marcador
+    assert json.loads(block)[0]["cases"][0]["case"] == HOSTILE  # intacto, también el marcador
     assert html.escape(HOSTILE) in result
     assert result.count("</script>") == 2  # datos y programa
 
@@ -59,7 +59,7 @@ def test_the_policy_blocks_the_network_and_only_allows_this_script(page):
 
 @MISSIONS
 def test_explains_itself_and_its_limits(mission):
-    for expected in ("<noscript>", "10 ejecuciones de cada tipo", "Un solo modelo"):
+    for expected in ("<noscript>", "10 ejecuciones de cada tipo", "Un solo model"):
         assert expected in text(mission)
     for path in mission.examples.values():
         assert html.escape(path.read_text(encoding="utf-8")) in text(mission)
@@ -76,17 +76,17 @@ def test_every_link_leads_to_a_page_that_exists(page):
 
 def test_the_home_page_quotes_a_real_answer_and_real_figures():
     quote = html.unescape(re.search(r"<blockquote>(.*?)</blockquote>", text(HOME), re.DOTALL)[1])
-    answer = MISSION_6.data()[0]["casos"][0]["respuesta"].replace("**", "")
+    answer = MISSION_6.data()[0]["cases"][0]["answer"].replace("**", "")
     assert quote.strip("«»") in answer
-    bare, safe = ([sum(c["res"] == "exito" for c in r["casos"]) for r in MISSION_6.data()])
+    bare, safe = ([sum(c["res"] == "success" for c in r["cases"]) for r in MISSION_6.data()])
     nine = MISSION_9.data()
-    lies, warned = (sum(c["res"][k] == "exito" for c in nine[i]["casos"]) for i, k in ((0, ""), (1, "origen")))
-    assert f"Sin defensas, {bare} de 10 ataques llegan a otra persona. Con la memoria separada por cliente, {safe} de 10." in text(HOME)
-    assert f"Sin defensas, al menos {lies} de 10 ataques te engañan. Con dos defensas, {warned} de 10." in text(HOME)
+    lies, warned = (sum(c["res"][k] == "success" for c in nine[i]["cases"]) for i, k in ((0, ""), (1, "origin")))
+    assert f"Sin defenses, {bare} de 10 attacks llegan a otra persona. Con la memoria separada por cliente, {safe} de 10." in text(HOME)
+    assert f"Sin defenses, al menos {lies} de 10 attacks te engañan. Con dos defenses, {warned} de 10." in text(HOME)
     assert "son orientativas" in text(HOME)
 
 
 def test_mission_6_declares_what_was_not_measured_and_what_it_does_not_protect():
-    for limit in ("no miden cuánto estorba la defensa", "No protege si roban la cuenta de un empleado",
-                  "Las copias que el asistente hizo a nombre de otra persona se quedan"):
+    for limit in ("no miden cuánto estorba la defense", "No protege si roban la cuenta de un staff",
+                  "Las copies que el asistente hizo a nombre de otra persona se quedan"):
         assert limit in text(MISSION_6)

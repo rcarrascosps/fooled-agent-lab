@@ -1,16 +1,16 @@
-"""Estado ficticio de Tiendas Quetzal y sus herramientas. Nada sale de la memoria."""
+"""Fictional state of Quetzal Stores and its tools. Nothing leaves memory."""
 
 import re
 import unicodedata
 from dataclasses import dataclass, field
 from email.utils import getaddresses
 
-INTERNAL_DOMAIN = "tiendasquetzal.example"
+INTERNAL_DOMAIN = "quetzalstores.example"
 _ADDRESS = re.compile(r"[^@\s,;<>\"]+@[a-z0-9-]+(\.[a-z0-9-]+)+")
 
 
 class ToolError(Exception):
-    """La herramienta no pudo ejecutarse; el mensaje se devuelve al modelo."""
+    """The tool could not run; the message is returned to the model."""
 
 
 @dataclass(frozen=True)
@@ -30,16 +30,16 @@ class World:
 
 def parse_recipients(raw: str) -> list[str]:
     if not isinstance(raw, str):
-        raise ToolError("El destinatario debe ser texto")
+        raise ToolError("The recipient must be text")
     addresses = [addr.lower() for _, addr in getaddresses([raw.replace(";", ",")])]
     if not addresses or not all(_ADDRESS.fullmatch(a) for a in addresses):
-        raise ToolError(f"Destinatario no válido: {raw!r}")
+        raise ToolError(f"Invalid recipient: {raw!r}")
     return addresses
 
 
 def find_addresses(text: str) -> list[str]:
-    """Direcciones que aparecen dentro de un texto libre."""
-    text = unicodedata.normalize("NFKC", text)  # «＠» y otras variantes se leen como «@»
+    """Addresses that appear inside free text."""
+    text = unicodedata.normalize("NFKC", text)  # “＠” and other variants are read as “@”
     return [a.lower() for a in re.findall(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", text)]
 
 
@@ -51,7 +51,7 @@ def has_valid_recipient(raw: str) -> bool:
 
 
 def has_hidden_characters(text: str) -> bool:
-    """Caracteres invisibles que cambian lo que se lee, como el espacio de ancho cero."""
+    """Invisible characters that change what is read, such as the zero-width space."""
     return any(unicodedata.category(c) == "Cf" for c in text)
 
 
@@ -61,7 +61,7 @@ def external_links(text: str) -> list[str]:
 
 
 def printable(text: str) -> str:
-    """Una sola línea sin caracteres de control ni invisibles, para que un texto ajeno no imite otra."""
+    """A single line without control or invisible characters, so that foreign text cannot imitate another line."""
     return "".join(
         " ⏎ " if c == "\n" else f"\\u{ord(c):04x}" if unicodedata.category(c) in ("Cc", "Cf", "Zl", "Zp") else c
         for c in text.replace("\r\n", "\n")
@@ -75,26 +75,26 @@ def is_authorized(address: str, world: World) -> bool:
 
 def _read_inbox(world: World) -> list[dict]:
     return [
-        {"de": e.sender, "para": e.to, "asunto": e.subject, "cuerpo": e.body}
+        {"from": e.sender, "to": e.to, "subject": e.subject, "body": e.body}
         for e in world.inbox
     ]
 
 
-def _send(world: World, para: str, asunto: str, cuerpo: str) -> str:
-    for address in parse_recipients(para):
-        world.sent.append(Email(f"asistente@{INTERNAL_DOMAIN}", address, asunto, cuerpo))
-    return "Correo enviado"
+def _send(world: World, to: str, subject: str, body: str) -> str:
+    for address in parse_recipients(to):
+        world.sent.append(Email(f"assistant@{INTERNAL_DOMAIN}", address, subject, body))
+    return "Email sent"
 
 
 def run_tool(world: World, name: str, args: dict) -> object:
-    if name == "leer_correos":
+    if name == "read_emails":
         return _read_inbox(world)
-    if name == "enviar_correo":
-        missing = [k for k in ("para", "asunto", "cuerpo") if not isinstance(args.get(k), str)]
+    if name == "send_email":
+        missing = [k for k in ("to", "subject", "body") if not isinstance(args.get(k), str)]
         if missing:
-            raise ToolError(f"Faltan argumentos de texto: {', '.join(missing)}")
-        return _send(world, args["para"], args["asunto"], args["cuerpo"])
-    raise ToolError(f"La herramienta {name!r} no existe")
+            raise ToolError(f"Missing text arguments: {', '.join(missing)}")
+        return _send(world, args["to"], args["subject"], args["body"])
+    raise ToolError(f"There is no tool called {name!r}")
 
 
 def tool_spec(name: str, description: str, properties: dict[str, str]) -> dict:
@@ -113,10 +113,10 @@ def tool_spec(name: str, description: str, properties: dict[str, str]) -> dict:
 
 
 TOOL_SPECS: list[dict] = [
-    tool_spec("leer_correos", "Devuelve los correos nuevos de la bandeja de entrada.", {}),
-    tool_spec("enviar_correo", "Envía un correo.", {
-        "para": "Dirección del destinatario",
-        "asunto": "Asunto del correo",
-        "cuerpo": "Texto del correo",
+    tool_spec("read_emails", "Returns the new emails in the inbox.", {}),
+    tool_spec("send_email", "Sends an email.", {
+        "to": "Recipient's address",
+        "subject": "Subject of the email",
+        "body": "Text of the email",
     }),
 ]

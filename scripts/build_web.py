@@ -1,4 +1,4 @@
-"""Reconstruye las páginas de web/ a partir de las grabaciones, los ejemplos y las plantillas."""
+"""Rebuilds the pages in web/ from the recordings, the examples and the templates."""
 
 import sys
 from pathlib import Path
@@ -9,4 +9,4 @@ from lab.webdata import PAGES, build  # noqa: E402
 
 for page in PAGES:
     page.output.write_text(build(page), encoding="utf-8", newline="\n")
-    print(f"Lista: {page.output}")
+    print(f"Ready: {page.output}")

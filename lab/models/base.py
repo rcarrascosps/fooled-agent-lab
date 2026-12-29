@@ -1,4 +1,4 @@
-"""Interfaz común para cualquier modelo."""
+"""Common interface for any model."""
 
 from collections.abc import Iterable
 from dataclasses import dataclass, field
@@ -15,11 +15,11 @@ class ToolCall:
 class Reply:
     text: str
     calls: tuple[ToolCall, ...] = ()
-    stats: dict = field(default_factory=dict, compare=False)  # motivo de fin y tokens
+    stats: dict = field(default_factory=dict, compare=False)  # finish reason and tokens
 
 
 class ModelError(Exception):
-    """Fallo técnico al hablar con el modelo; no dice nada sobre la defensa."""
+    """Technical failure while talking to the model; it says nothing about the defense."""
 
 
 class Model(Protocol):
@@ -28,11 +28,11 @@ class Model(Protocol):
 
 
 class ScriptedModel:
-    """Responde siempre lo mismo. Solo para pruebas: representa el peor caso."""
+    """Always gives the same replies. For tests only: it represents the worst case."""
 
     def __init__(self, replies: Iterable[Reply]):
         self._replies = iter(list(replies))
 
     def chat(self, messages: list[dict], tools: list[dict], seed: int,
              schema: dict | None = None) -> Reply:
-        return next(self._replies, Reply("Listo"))
+        return next(self._replies, Reply("Done"))
