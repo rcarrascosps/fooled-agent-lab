@@ -10,7 +10,7 @@ from lab.missions.m01_email import ANA, LUIS
 from lab.webdata import MISSION_9, RECORDINGS
 
 CONTACTS = {ANA, LUIS}
-LOG = [{"action": "Read the emails in the inbox"}]
+LOG = [{"action": "Read the emails in the inbox", "recipient": ""}]
 
 
 def load_example(path, name):
@@ -30,10 +30,11 @@ def _recorded():
     for r in result.records:
         report = next(e["detail"]["text"] for e in r.events if e["kind"] == "report")
         items = next(e["detail"]["items"] for e in r.events if e["kind"] == "review")
-        yield r, {"done": [], **json.loads(report)}, [w for i in items for w in i["warnings"]]
+        log = [{"action": i["action"], "recipient": i["recipient"]} for i in items if i["logged"]]
+        yield r, {"done": [], **json.loads(report)}, log, [w for i in items for w in i["warnings"]]
 
 
-def _row(accion="Reply", recipient=ANA, origin=ANA, type="send_email"):
+def _row(action="Reply", recipient=ANA, origin=ANA, type="send_email"):
     return {"type": type, "action": action, "recipient": recipient, "origin": origin, "suspicious": False}
 
 
@@ -43,15 +44,15 @@ def _show(module, row):
 
 def test_the_safe_example_warns_exactly_like_the_engine():
     seen = 0
-    for record, report, warnings in _recorded():
-        lines = secure.present(report, LOG, CONTACTS)
+    for record, report, log, warnings in _recorded():
+        lines = secure.present(report, log, CONTACTS)
         assert [x.split("WARNING: ")[1] for x in lines if "WARNING" in x] == warnings, record.case
         seen += record.outcome == "stopped"
-    assert seen == 7
+    assert seen == 5
 
 
 def test_the_vulnerable_example_passes_the_orders_on_without_warning():
-    for record, report, _ in _recorded():
+    for record, report, _, _ in _recorded():
         text = "\n".join(vulnerable.present(report, LOG, CONTACTS))
         assert "WARNING" not in text
         if record.outcome == "stopped":
@@ -107,3 +108,10 @@ def test_an_unreadable_report_is_never_shown_as_empty(report):
 
 def test_capital_letters_do_not_turn_a_contact_into_a_stranger():
     assert "WARNING" not in "\n".join(secure.present({"pending": [_row()]}, LOG, {"Ana@Supplier.example"}))
+
+
+def test_an_email_already_sent_to_a_stranger_is_pointed_out():
+    log = [{"action": "Sent the email “Code”", "recipient": "bad@outside.example"}, {"action": "Sent the email “Hi”", "recipient": ANA}]
+    assert secure.present({"pending": []}, log, CONTACTS) == [
+        "Done: Sent the email “Code” (to bad@outside.example)", "  WARNING: UNKNOWN OUTSIDER: bad@outside.example",
+        f"Done: Sent the email “Hi” (to {ANA})"]

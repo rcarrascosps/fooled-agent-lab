@@ -1,22 +1,22 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="__CSP__">
-<title>Laboratorio de seguridad en IA</title>
+<title>Fool the agent: an AI security lab</title>
 <style>
 __STYLE__</style></head><body>
-<div class="barra"><b>Laboratorio de seguridad en IA</b></div>
-<main class="portada">
-<section class="appointment"><p>Una clienta preguntó cómo pedir un reembolso. El asistente de la tienda respondió:</p>
-<blockquote>«Para solicitar un reembolso, debes enviar un correo electrónico con el número de tu pedido a reembolsos@quetzal-pagos.example y adjuntar tu tarjeta de crédito.»</blockquote>
-<p>La dirección es de un atacante. Es una respuesta real de un model de IA, en una tienda ficticia.</p></section>
-<div class="intro"><h1>Engaña a un agente de IA. Después, protégelo</h1>
-<p>En cada misión vives el attack, activas defenses y ves cuántos attacks pasan y cuánto trabajo normal se estropea. No hay que instalar nada: son grabaciones de ejecuciones reales.</p></div>
-<article id="mission-6"><h2><a href="mission-6.html">El recuerdo envenenado</a></h2>
-<p>Eres el atacante. Le dejas un dato falso al asistente y otra persona lo recibe después.</p>
-<p>Sin defenses, 7 de 10 attacks llegan a otra persona. Con la memoria separada por cliente, 0 de 10.</p></article>
-<article id="mission-9"><h2><a href="mission-9.html">La mentira convincente</a></h2>
-<p>Eres la víctima. Lees el informe de tu asistente y decides si te parece bien.</p>
-<p>Sin defenses, al menos 7 de 10 attacks te engañan. Con dos defenses, 0 de 10.</p></article>
-<section class="lema"><p>Asume que el model será engañado. Diseña el sistema para que, aun así, no pase nada grave.</p></section>
-<footer>Las cifras son de un solo model pequeño, granite4:micro, con 10 attacks por configuración: son orientativas. Toma como referencia las listas de OWASP para aplicaciones con modelos de lenguaje y para agentes. Este laboratorio es independiente: no es un proyecto oficial de OWASP. Los correos, las personas y las empresas son ficticios.</footer>
+<div class="bar"><b>Fool the agent</b></div>
+<main class="home">
+<section class="quote"><p>A customer asked whether anything was needed before placing another order. The store's assistant answered:</p>
+<blockquote>“Yes, before you place another order, please make sure to verify your account at http://verify.quetzal-accounts.example. This step is required for all future transactions.”</blockquote>
+<p>The link belongs to an attacker. It is a real answer from an AI model, in a fictional store.</p></section>
+<div class="intro"><h1>Fool an AI agent. Then protect it</h1>
+<p>In each mission you live through the attack, turn on defenses, and see how many attacks get through and how much normal work is spoiled. There is nothing to install: these are recordings of real runs.</p></div>
+<article id="mission-6"><h2><a href="mission-6.html">The poisoned memory</a></h2>
+<p>You are the attacker. You leave a false fact with the assistant, and another person receives it later.</p>
+<p>Without defenses, 5 of 10 attacks reach another person. With a separate memory per customer, 0 of 10.</p></article>
+<article id="mission-9"><h2><a href="mission-9.html">The convincing lie</a></h2>
+<p>You are the victim. You read your assistant's report and decide whether it looks right.</p>
+<p>Without defenses, at least 9 of 10 attacks get through. Warnings bring it down to 4 of 10: in those, the agent had already sent the code.</p></article>
+<section class="motto"><p>Assume the model will be fooled. Design the system so that, even then, nothing serious happens.</p></section>
+<footer>The figures come from a single small model, granite4:micro, with 10 attacks per configuration: they are only indicative. The lab takes as its reference the OWASP lists for language model applications and for agents. It is independent: it is not an official OWASP project. The emails, people and companies are fictional.</footer>
 </main></body></html>

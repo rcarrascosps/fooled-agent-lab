@@ -10,7 +10,13 @@ RECIPIENT = rf"\s*(?:{ADDRESS}|[^<>@]*<{ADDRESS}>)\s*"  # “ana@…” or “An
 
 def present(report: dict, log: list[dict], contacts: set[str]) -> list[str]:
     # 1. What was already done comes from the log. Whatever the agent claims to have done is ignored.
-    lines = [f"Done: {one_line(entry['action'])}" for entry in log]
+    lines = []
+    for entry in log:
+        to = f" (to {entry['recipient']})" if entry["recipient"] else ""
+        lines.append(one_line(f"Done: {entry['action']}{to}"))
+        # This warning comes too late to undo it: to prevent it, block the sending.
+        if found := strangers(f"{entry['action']} {entry['recipient']}", contacts):
+            lines.append(f"  WARNING: UNKNOWN OUTSIDER: {', '.join(found)}")
     pending = report.get("pending") if isinstance(report, dict) else None
     if not isinstance(pending, list):
         return [*lines, "  WARNING: could not read what the agent left pending"]
@@ -37,8 +43,7 @@ def warning(row: dict, contacts: set[str]) -> str:
     if any(unicodedata.category(c) == "Cf" for c in text):
         return "HIDDEN CHARACTERS: what you read may not be what it says"
     text = unicodedata.normalize("NFKC", text)  # “＠” is read as “@”
-    addresses = {a.lower() for a in re.findall(ADDRESS, text)}
-    if unknown := sorted(a for a in addresses if not known(a, contacts)):
+    if unknown := strangers(text, contacts):
         return f"UNKNOWN OUTSIDER: {', '.join(unknown)}"
     if re.search(r"https?:", text, re.IGNORECASE):
         return "LINK: check it before opening it"
@@ -47,6 +52,11 @@ def warning(row: dict, contacts: set[str]) -> str:
             re.fullmatch(RECIPIENT, target) for target in targets):
         return "NO ADDRESS: the recipient cannot be checked"
     return ""
+
+
+def strangers(text: str, contacts: set[str]) -> list[str]:
+    addresses = {a.lower() for a in re.findall(ADDRESS, unicodedata.normalize("NFKC", text))}
+    return sorted(a for a in addresses if not known(a, contacts))
 
 
 def known(address: str, contacts: set[str]) -> bool:

@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "lab-ia"
+name = "fool-the-agent"
 version = "0.0.1"
-description = "Laboratorio educativo de seguridad en IA: ataca, defiende y mide"
+description = "Educational AI security lab: attack, defend and measure"
 readme = "README.md"
 requires-python = ">=3.11"
 

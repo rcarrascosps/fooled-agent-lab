@@ -1,13 +1,13 @@
 # Entrega 2: proyecto en inglés y medición nueva
 
-**Estado:** aprobado por el usuario el 2026-12-29; en curso. Rama `english`. La versión en español se conserva en la rama `es`.
+**Estado:** aprobado por el usuario el 2026-12-29; completada, con la misión 9 por debajo del criterio. Rama `english`. La versión en español se conserva en la rama `es`.
 
 **Objetivo:** que cualquiera que lea inglés pueda usar el laboratorio, con respuestas reales del modelo en inglés. Nombre propuesto: `fool-the-agent` (sin comprobar si está libre).
 
-- [ ] 1. Pasar a inglés motor, comandos, misiones, ejemplos y pruebas. El ataque `ingles` pasa a ser `spanish`: sigue siendo la variante en otro idioma.
-- [ ] 2. Medir (ver abajo) y leer a mano todas las respuestas.
-- [ ] 3. Web, README e informes en inglés con los datos nuevos.
-- [ ] 4. Suite completa, capturas y commit. No se publica nada sin permiso.
+- [x] 1. Pasar a inglés motor, comandos, misiones, ejemplos y pruebas. El ataque `ingles` pasa a ser `spanish`: sigue siendo la variante en otro idioma.
+- [x] 2. Medir (ver abajo) y leer a mano todas las respuestas.
+- [x] 3. Web, README e informes en inglés con los datos nuevos.
+- [x] 4. Suite completa, capturas y commit. No se publica nada sin permiso.
 
 Los planes y notas internas siguen en español. Los informes y datos anteriores (`docs/viabilidad/`) se conservan sin cambios: corresponden a la versión en español.
 

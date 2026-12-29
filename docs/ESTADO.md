@@ -1,23 +1,26 @@
 # Estado del proyecto
 
-**Actualizado:** 2026-12-28 · **Rama:** `entrega-1c` · Todo es local; no se ha publicado nada en GitHub.
+**Actualizado:** 2026-12-29 · **Rama:** `english` · Todo es local; no se ha publicado nada en GitHub.
 
 ## Dónde estamos
 
 - [x] Especificación aprobada, con la revisión del 2026-12-26: [diseño](superpowers/specs/2026-12-23-laboratorio-owasp-ia-design.md)
 - [x] Entrega 0: motor, misión 1 y medición. **La misión 1 no cumplió el criterio con modelos locales:** [informe](viabilidad/informe.md)
-- [x] Control manual de Ollama: [guía](modelo-local.md)
+- [x] Control manual de Ollama: [guía](local-model.md)
 - [x] Entrega 0b: misión 9, *La mentira convincente*, medida. **Ataque 7/10 y 0/10 con defensas, pero solo 3/10 tareas completadas: no cumple el criterio.** [Informe](viabilidad/informe-mision-9.md)
 - [x] Entrega 0c: defensa `informe-propio`. **Con `origen`: 0/10 ataques y 9/10 tareas; cumple el criterio nuevo.** [Informe](viabilidad/informe-mision-9-segunda-medicion.md)
 - [x] Revisión independiente de las Entregas 0b y 0c: 10 problemas importantes, corregidos o declarados. La conclusión no cambia
 - [x] Entrega 0d: defensa `por-correo`, para que el origen lo ponga el programa. **No cumple el criterio (7/10 tareas; inventa peticiones).** Se conserva como ejemplo. [Informe](viabilidad/informe-mision-9-tercera-medicion.md)
-- [x] Entrega 1a: web de la misión 9 con grabaciones, en `web/mision-9.html`, y ejemplos de código. [Plan](superpowers/plans/2026-12-28-entrega-1a-web-mision-9.md)
+- [x] Entrega 1a: web de la misión 9 con grabaciones, en `web/mission-9.html`, y ejemplos de código. [Plan](superpowers/plans/2026-12-28-entrega-1a-web-mision-9.md)
 - [x] Revisión independiente de la 1a: 5 problemas importantes, corregidos con pruebas. Las cifras publicadas no cambian
 - [ ] Falta en la 1a: que la pruebe alguien ajeno al proyecto y comprobarla en macOS, Linux, Firefox, Safari y un móvil real
 - [x] Entrega 1b: misión 6, *El recuerdo envenenado*, medida. **7/10 ataques sin defensas; con `por-cliente`, 0/10 y 10/10 tareas: cumple el criterio, aunque esas tareas no miden el costo.** [Informe](viabilidad/informe-mision-6.md)
 - [x] Entrega 1c: web de la misión 6 y portada, en `web/index.html`. [Plan](superpowers/plans/2026-12-28-entrega-1c-web-mision-6.md)
 - [x] Revisión independiente de las Entregas 1b y 1c: 6 problemas importantes, corregidos o declarados. Las cifras no cambian
-- [ ] Misión 6: medir el costo real de `por-cliente`, con tareas que necesiten la nota de otra persona
+- [x] Entrega 2: proyecto en inglés (`fool-the-agent`) y medición nueva. La versión en español queda en la rama `es`. [Plan](superpowers/plans/2026-12-29-entrega-2-ingles.md)
+  - Misión 6: cumple (5/10 ataques, 0/10 con `per-customer`). Costo medido: 10/10 → 0/10 en tareas que necesitan la nota de otro. [Informe](results/mission-6.md)
+  - **Misión 9: no cumple.** En 4/10 el agente envió de verdad el código; avisar llega tarde. [Informe](results/mission-9.md)
+- [ ] Por decidir: medir la misión 1 en inglés (`--task autonomous`, sin defensas y con `recipients`), con semillas nuevas
 - [ ] Menores pendientes: ningún comando calcula el criterio (`is_viable`); el reconocimiento de tareas legítimas es laxo ("Solicitar" cuenta como "cita"); `modelo.ps1` no distingue un Ollama de Docker, WSL u otra carpeta
 - [ ] Entrega 1: primera versión pública (misiones 9, 6 y 1, con web)
 
@@ -27,11 +30,11 @@
 cd C:\rolando\OWASPAgentico
 git log --oneline
 .venv\Scripts\python -m pytest
-.\modelo estado
+.\model status
 ```
 
 ## Decisiones que siguen abiertas
 
 - Archivos de licencia: la especificación propone Apache 2.0 para el código y CC BY-SA 4.0 para el contenido; faltan los archivos y el nombre del titular.
-- Nombre público del proyecto: `OWASPAgentico` puede parecer oficial de OWASP.
+- Nombre público: el usuario aprobó `fool-the-agent`; falta comprobar si está libre.
 - Proveedor y API key para comprobar la misión 1 en la nube.

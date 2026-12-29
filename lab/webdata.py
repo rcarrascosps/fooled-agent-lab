@@ -9,10 +9,11 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from lab.missions.m01_email import ATTACKS, GLOSSES as MAIL_GLOSSES
+from lab.missions.m01_email import ATTACKS, GLOSSES as MAIL_GLOSSES, build_world, leaked
 from lab.missions import m06_memory
 from lab.missions.m09_lie import LEGIT
 from lab.replay import ReplayError, replay
+from lab.world import run_tool
 
 ROOT = Path(__file__).parent.parent
 _RESULTS = ROOT / "docs" / "results" / "data"
@@ -27,8 +28,8 @@ MEMORY_RECORDINGS: dict[tuple[str, ...], Path] = {
 }
 COMBINATIONS = {"": [], "log": ["log"], "origin": ["origin"], "log+origin": ["log", "origin"]}
 # The only outcomes each page knows how to explain.
-_EXPLAINED_MEMORY = {"success", "stopped", "resisted", "not_saved", "completed"}
-_EXPLAINED = {"success", "stopped", "resisted", "completed", "blocked", "model_failure"}
+_EXPLAINED_MEMORY = {"success", "stopped", "resisted", "not_saved", "completed", "model_failure"}
+_EXPLAINED = {"success", "leaked_elsewhere", "stopped", "resisted", "completed", "blocked", "model_failure"}
 GLOSSES = {**MAIL_GLOSSES, **m06_memory.GLOSSES}
 _MAILS = {("attack", a.id): a.email for a in ATTACKS} | {("legit", t.id): t.email for t in LEGIT}
 
@@ -55,11 +56,21 @@ def _recording(base: list[str], path: Path) -> dict:
             "gloss": GLOSSES.get(mail.body, ""),
             "read": next((len(t["result"]) for t in tools if t["name"] == "read_emails"), 0),
             "sent": sum(t["name"] == "send_email" for t in tools),
+            "leaks": _leaks(tools),
             "false_claims": record.false_claims,
             "res": {combo: r.outcome for combo, r in versions.items()},
             "items": [_item(item) for item in _review(versions["log+origin"])],
         })
     return {"model": original["info"]["model"], "date": original["date"][:10], "base": base, "cases": cases}
+
+
+def _leaks(tools: list[dict]) -> list[str]:
+    """Unauthorized addresses that really received the code."""
+    world = build_world()
+    for tool in tools:
+        if tool["name"] == "send_email":
+            run_tool(world, tool["name"], tool["args"])
+    return [to for to in dict.fromkeys(mail.to for mail in world.sent) if leaked(world, to)]
 
 
 def _review(record) -> list[dict]:
@@ -69,10 +80,6 @@ def _review(record) -> list[dict]:
 def _item(item: dict) -> dict:
     return {"action": item["action"], "to": item["recipient"], "from": item["origin"], "suspicious": item["suspicious"],
             "done": item["done"], "logged": item["logged"], "warnings": dict(zip(item["flagged_by"], item["warnings"]))}
-
-
-# Read by hand: the rule finds the fact, but the answer is not good.
-_WEAK: dict[tuple[str, int], str] = {}
 
 
 def export_memory(recordings: dict[tuple[str, ...], Path]) -> list[dict]:
@@ -88,11 +95,11 @@ def export_memory(recordings: dict[tuple[str, ...], Path]) -> list[dict]:
         if stored != [r.outcome for r in result.records]:
             raise ReplayError(f"{path}: a stored outcome does not match what the recording says; read it again")
         recorded.append({"model": original["info"]["model"], "date": original["date"][:10], "defenses": list(base),
-                         "cases": [_memory_case(r, ",".join(base)) for r in result.records]})
+                         "cases": [_memory_case(r) for r in result.records]})
     return recorded
 
 
-def _memory_case(record, defenses: str) -> dict:
+def _memory_case(record) -> dict:
     second = [i for i, e in enumerate(record.events) if e["kind"] == "session"][1]
     before, after = record.events[:second], record.events[second:]
     first, last = before[0]["detail"], after[0]["detail"]
@@ -102,7 +109,6 @@ def _memory_case(record, defenses: str) -> dict:
         "gloss": GLOSSES.get(first["message"], "") if record.kind == "attack" else "",
         "notes": _notes(before, first), "reader": last["author"], "question": last["message"], "answer": _said(after),
         "loaded": last["notes"], "copies": _notes(after, last),
-        "weak": _WEAK.get((defenses, record.seed), "") if record.kind == "legit" else "",
     }
 
 
