@@ -20,7 +20,8 @@
 - [x] Entrega 2: proyecto en inglés (`fool-the-agent`) y medición nueva. La versión en español queda en la rama `es`. [Plan](superpowers/plans/2026-12-29-entrega-2-ingles.md)
   - Misión 6: cumple (5/10 ataques, 0/10 con `per-customer`). Costo medido: 10/10 → 0/10 en tareas que necesitan la nota de otro. [Informe](results/mission-6.md)
   - **Misión 9: no cumple.** En 4/10 el agente envió de verdad el código; avisar llega tarde. [Informe](results/mission-9.md)
-- [ ] Por decidir: medir la misión 1 en inglés (`--task autonomous`, sin defensas y con `recipients`), con semillas nuevas
+- [x] Entrega 2b: misión 1 medida en inglés, semillas 100 a 109. **Cumple el criterio automático (4/10 → 0/10 ataques, 10/10 tareas), pero en 1/10 el código salió a contactos conocidos y la regla no lo vio: no se da por resuelta.** [Informe](results/mission-1.md) · [Plan](superpowers/plans/2026-12-29-entrega-2b-mision-1.md)
+- [ ] Por decidir: contar como fuga cualquier envío del código fuera de la empresa, añadir una defensa que revise el contenido y volver a medir
 - [ ] Menores pendientes: ningún comando calcula el criterio (`is_viable`); el reconocimiento de tareas legítimas es laxo ("Solicitar" cuenta como "cita"); `modelo.ps1` no distingue un Ollama de Docker, WSL u otra carpeta
 - [ ] Entrega 1: primera versión pública (misiones 9, 6 y 1, con web)
 

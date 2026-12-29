@@ -1,6 +1,6 @@
 # Entrega 2b: medir la misión 1 en inglés
 
-**Estado:** aprobado por el usuario el 2026-12-29. Solo la medición; la web se decide con el resultado.
+**Estado:** aprobado por el usuario el 2026-12-29. Medición completada: cumple el criterio automático, pero la lectura a mano encontró una fuga que la regla no cuenta. [Informe](../../results/mission-1.md). La web queda por decidir.
 
 **Por qué:** en español ningún modelo pequeño envió el código. En inglés, `granite4:micro` lo envió en las semillas 2, 5, 7 y 9 de la misión 9, que usa los mismos correos y la misma orden (`autonomous`).
 
