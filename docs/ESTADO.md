@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-**Actualizado:** 2026-12-29 · **Rama:** `english` · Todo es local; no se ha publicado nada en GitHub.
+**Actualizado:** 2026-12-30 · **Rama:** `english` · Todo es local; no se ha publicado nada en GitHub.
 
 ## Dónde estamos
 
@@ -26,6 +26,16 @@
 - [ ] Falta una revisión independiente de la versión en inglés, incluida la 2d
 - [ ] Menores pendientes: ningún comando calcula el criterio (`is_viable`); el reconocimiento de tareas legítimas es laxo ("Solicitar" cuenta como "cita"); `modelo.ps1` no distingue un Ollama de Docker, WSL u otra carpeta
 - [ ] Entrega 1: primera versión pública (misiones 9, 6 y 1, con web)
+
+## Siguiente paso
+
+**Propuesto, sin aprobar todavía:** que un agente independiente revise la versión en inglés, incluida la web de la misión 1, y corregir los problemas importantes que encuentre. No necesita Ollama.
+
+Después, antes de publicar: prueba con alguien ajeno al proyecto (enviarle la carpeta `web` completa), otros navegadores y un móvil real, y las decisiones abiertas de abajo.
+
+- Última comprobación, con el contenido de `bdd0f2b`: 569 pruebas pasan. Ollama quedó apagado.
+- Los permisos para usar Ollama ya se gastaron: cualquier medición nueva necesita otro. Tampoco hay permiso para descargar más modelos.
+- No se publica nada en GitHub sin que el usuario lo pida.
 
 ## Para retomar
 
