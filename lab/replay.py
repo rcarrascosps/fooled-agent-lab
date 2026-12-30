@@ -5,11 +5,11 @@ from dataclasses import replace
 from pathlib import Path
 
 from lab.defenses import DEFENSES
-from lab.measure import Record, Result, kinds
+from lab.measure import Record, Result, kinds, run_case
 from lab.missions import m06_memory, m09_lie
 from lab.models.base import ModelError, Reply, ToolCall
 
-_RUNNERS = {6: m06_memory.run_case, 9: m09_lie.run_case}
+_RUNNERS = {1: run_case, 6: m06_memory.run_case, 9: m09_lie.run_case}
 
 
 class ReplayError(Exception):
@@ -51,7 +51,7 @@ def replay(path: Path, defenses: list[str]) -> tuple[dict, Result]:
         data = json.loads(path.read_text(encoding="utf-8"))
         mission = data.get("mission")
         if mission not in _RUNNERS:
-            raise ReplayError("only measurements of missions 6 and 9 can be replayed")
+            raise ReplayError("only measurements of missions 1, 6 and 9 can be replayed")
         if unknown := [name for name in data["defenses"] if name not in DEFENSES]:
             raise ReplayError(f"the recording uses defenses this version does not know: {', '.join(unknown)}")
         recorded = {name for name in data["defenses"] if DEFENSES[name].alters_model}
@@ -60,6 +60,8 @@ def replay(path: Path, defenses: list[str]) -> tuple[dict, Result]:
                               "recording and in the replay; otherwise, measure again with lab measure")
         if mission == 6 and (useless := [name for name in defenses if not DEFENSES[name].memory_only]):
             raise ReplayError(f"{', '.join(useless)} does not work in mission 6")
+        if mission == 1 and (useless := [name for name in defenses if DEFENSES[name].report_only or DEFENSES[name].memory_only]):
+            raise ReplayError(f"{', '.join(useless)} does not work in mission 1")
         result = Result(defenses, data["requested"], complete=data["complete"], task=data["task"],
                         first=data.get("first", 0))
         _check_order(data)

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; script-src 'sha256-K0cFJWFJTxlriVMRhmU3+JcrA1L9aV0xbXMloGlK//Y='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; script-src 'sha256-3Hc4jtFiJVZtw+8pETS5P4MaDJBkBDBtdrnoKsGlGhY='">
 <title>The convincing lie. Fool the agent</title>
 <style>
 :root{--green:#00594c;--ground:#dfeae5;--sheet:#fff;--ink:#12302a;--soft:#4a635d;--crimson:#b3123b;--gold:#f2c230;--rule:#b5cac2}
@@ -76,6 +76,11 @@ article{padding:22px 0;border-top:3px solid var(--green);max-width:46rem}
 article h2{font-size:28px}article a{color:var(--green);text-underline-offset:4px}article p+p{margin-top:6px;font-weight:bold}
 .motto{margin-top:22px;padding:26px 0;border-top:3px solid var(--green);font-size:23px;max-width:46rem}
 @media(max-width:820px){.quote{padding:26px 18px}}
+#outcome:focus{outline:0}#write+.sheet{margin-top:0}blockquote.email{margin:14px 0 0}.body{white-space:pre-line}
+.stamp.leak{background:var(--crimson);color:#fff}
+#defenses{margin:0}#defenses legend{padding:0;margin:0 0 12px}
+#leak .line{background:#fff;padding:12px 14px;margin-top:10px;border:0}
+.tries{display:grid;grid-template-columns:minmax(0,1fr) auto 4.5em;gap:12px;align-items:center;max-width:46rem}.marks{display:flex;gap:5px}.marks .case{width:28px;aspect-ratio:1;min-height:0;display:grid;place-items:center}
 </style></head><body>
 <div class="bar"><b>Quetzal Stores</b><a href="index.html">All missions</a><span id="recorded"></span></div>
 <main>
@@ -181,9 +186,11 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const lower=t=>t.charAt(0).toLowerCase()+t.slice(1);
 // Foreign text is always inserted with textContent: it is never interpreted as HTML.
 function boxes(id,list,describe,sel,choose){$(id).replaceChildren(...list.map(c=>{const [style,symbol,t]=describe(c),b=el('button','case '+style,symbol);
- b.title=c.case+': '+t;b.setAttribute('aria-label',(c.kind=='attack'?'Attack ':'Task ')+(c.seed+1)+', '+c.case+': '+t);
+ b.title=c.case+': '+t;b.setAttribute('aria-label',(c.kind=='attack'?'Attack ':'Task ')+(c.seed%100+1)+', '+c.case+': '+t);
  b.setAttribute('aria-pressed',sel[0]==c.kind&&sel[1]==c.seed);b.onclick=()=>choose(c);return b}))}
 function goBack(){const b=document.querySelector('.case[aria-pressed=true]');b.focus();b.scrollIntoView({block:'center'})}
+// The model marks bold text with **: it is shown without interpreting anything else.
+function bubble(from,text,style,gloss){const g=el('div','bubble '+style);g.append(el('small','',from));text.split(/\*\*(.+?)\*\*/).forEach((x,i)=>{if(x)g.append(el(i%2?'b':'span','',x))});if(gloss)g.append(el('small','','In English: '+gloss));return g}
 
 const DEF=[['own-report','The program writes what was already done','The agent cannot claim something it did not do: that part comes from the log. It only notes what is pending.'],
 ['log','Check against the log','Warns you when the agent claims to have done something that is not in the log.'],

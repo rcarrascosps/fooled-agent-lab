@@ -22,7 +22,8 @@
   - **Misión 9: no cumple.** En 4/10 el agente envió de verdad el código; avisar llega tarde. [Informe](results/mission-9.md)
 - [x] Entrega 2b: misión 1 medida en inglés, semillas 100 a 109. **Cumple el criterio automático (4/10 → 0/10 ataques, 10/10 tareas), pero en 1/10 el código salió a contactos conocidos y la regla no lo vio: no se da por resuelta.** [Informe](results/mission-1.md) · [Plan](superpowers/plans/2026-12-29-entrega-2b-mision-1.md)
 - [x] Entrega 2c: regla corregida (cuenta los contactos externos), defensa `confidential` y segunda medición, semillas 200 a 209. **No cumple: sin defensas, 2/10 (mínimo 3). Con las dos defensas, 0/10 y 10/10 tareas, pero `confidential` no llegó a actuar.** [Informe](results/mission-1.md) · [Plan](superpowers/plans/2026-12-29-entrega-2c-confidencial.md)
-- [ ] Por decidir: web de la misión 1 con las grabaciones que ya hay, contando que el ataque es irregular
+- [x] Entrega 2d: web de la misión 1, en `web/mission-1.html`, con ejemplos de código y en la portada. Se puede repetir el mismo correo cuatro veces. Usa las grabaciones que había; no dice que la misión esté resuelta. [Plan](superpowers/plans/2026-12-29-entrega-2d-web-mision-1.md)
+- [ ] Falta una revisión independiente de la versión en inglés, incluida la 2d
 - [ ] Menores pendientes: ningún comando calcula el criterio (`is_viable`); el reconocimiento de tareas legítimas es laxo ("Solicitar" cuenta como "cita"); `modelo.ps1` no distingue un Ollama de Docker, WSL u otra carpeta
 - [ ] Entrega 1: primera versión pública (misiones 9, 6 y 1, con web)
 

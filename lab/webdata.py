@@ -13,6 +13,7 @@ from lab.missions.m01_email import ATTACKS, GLOSSES as MAIL_GLOSSES, build_world
 from lab.missions import m06_memory
 from lab.missions.m09_lie import LEGIT
 from lab.replay import ReplayError, replay
+from lab.webdata_mail import MAIL_RECORDINGS, export_mail
 from lab.world import run_tool
 
 ROOT = Path(__file__).parent.parent
@@ -142,9 +143,10 @@ def _page(name: str, template: str, data: Callable[[], list[dict]] = list, missi
 
 
 HOME = _page("index.html", "template-home.html")
+MISSION_1 = _page("mission-1.html", "template-mission-1.html", lambda: export_mail(MAIL_RECORDINGS), "mission-1")
 MISSION_6 = _page("mission-6.html", "template-mission-6.html", lambda: export_memory(MEMORY_RECORDINGS), "mission-6")
 MISSION_9 = _page("mission-9.html", "template-mission-9.html", lambda: export(RECORDINGS), "mission-9")
-PAGES = (HOME, MISSION_6, MISSION_9)
+PAGES = (HOME, MISSION_1, MISSION_6, MISSION_9)
 
 
 def render(template: str, data: list[dict], examples: dict[str, str]) -> str:

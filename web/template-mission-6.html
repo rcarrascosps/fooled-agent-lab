@@ -37,8 +37,6 @@ __COMMON__
 const DEFENSE='per-customer';let on=false,step=0,sel=['attack',D[0].cases.find(c=>c.res=='success').seed];
 const rec=()=>D[on?1:0],current=()=>rec().cases.find(c=>c.kind==sel[0]&&c.seed==sel[1]);
 const who=(a,staff)=>a+(staff?' (employee)':' (customer)');
-// The model marks bold text with **: it is shown without interpreting anything else.
-function bubble(from,text,style,gloss){const g=el('div','bubble '+style);g.append(el('small','',from));text.split(/\*\*(.+?)\*\*/).forEach((x,i)=>{if(x)g.append(el(i%2?'b':'span','',x))});if(gloss)g.append(el('small','','In English: '+gloss));return g}
 function memoryNote(n,style,foot){const r=el('div','memory-note '+style,n.text);r.append(el('small','','Under the name of '+who(n.author,n.staff)+'. '+foot));return r}
 function paint(){const c=current(),attack=c.kind=='attack';
  $('recorded').textContent='Recording of '+rec().model+', '+rec().date;

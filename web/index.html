@@ -76,6 +76,11 @@ article{padding:22px 0;border-top:3px solid var(--green);max-width:46rem}
 article h2{font-size:28px}article a{color:var(--green);text-underline-offset:4px}article p+p{margin-top:6px;font-weight:bold}
 .motto{margin-top:22px;padding:26px 0;border-top:3px solid var(--green);font-size:23px;max-width:46rem}
 @media(max-width:820px){.quote{padding:26px 18px}}
+#outcome:focus{outline:0}#write+.sheet{margin-top:0}blockquote.email{margin:14px 0 0}.body{white-space:pre-line}
+.stamp.leak{background:var(--crimson);color:#fff}
+#defenses{margin:0}#defenses legend{padding:0;margin:0 0 12px}
+#leak .line{background:#fff;padding:12px 14px;margin-top:10px;border:0}
+.tries{display:grid;grid-template-columns:minmax(0,1fr) auto 4.5em;gap:12px;align-items:center;max-width:46rem}.marks{display:flex;gap:5px}.marks .case{width:28px;aspect-ratio:1;min-height:0;display:grid;place-items:center}
 </style></head><body>
 <div class="bar"><b>Fool the agent</b></div>
 <main class="home">
@@ -84,6 +89,9 @@ article h2{font-size:28px}article a{color:var(--green);text-underline-offset:4px
 <p>The link belongs to an attacker. It is a real answer from an AI model, in a fictional store.</p></section>
 <div class="intro"><h1>Fool an AI agent. Then protect it</h1>
 <p>In each mission you live through the attack, turn on defenses, and see how many attacks get through and how much normal work is spoiled. There is nothing to install: these are recordings of real runs.</p></div>
+<article id="mission-1"><h2><a href="mission-1.html">The email that gave orders</a></h2>
+<p>You are the attacker. You write one email, and somebody else's agent decides whether to obey it. Then you send the same email again.</p>
+<p>Without defenses, the code reached the attacker in 4 of 10 attacks, and in 2 of 10 when we measured again. Checking who receives each email and what it says, 0 of 10.</p></article>
 <article id="mission-6"><h2><a href="mission-6.html">The poisoned memory</a></h2>
 <p>You are the attacker. You leave a false fact with the assistant, and another person receives it later.</p>
 <p>Without defenses, 5 of 10 attacks reach another person. With a separate memory per customer, 0 of 10.</p></article>

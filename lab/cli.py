@@ -70,7 +70,7 @@ def _parser() -> argparse.ArgumentParser:
             command.add_argument("--from", dest="first", type=_seed, default=0,
                                  help="first seed (0); use another one to get different runs")
     command = commands.add_parser("replay", help="evaluate defenses on a saved measurement, without using the model",
-                                  description="Evaluate defenses on a saved measurement of missions 6 and 9")
+                                  description="Evaluate defenses on a saved measurement")
     command.add_argument("--recording", required=True, type=Path, help="JSON created with lab measure --mission 9 (or 6)")
     command.add_argument("--defenses", type=_defenses, default=[], help="log, origin; plus those that had already changed the model when recording")
     command.add_argument("--output", required=True, type=Path, help="new JSON file")

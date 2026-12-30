@@ -43,7 +43,7 @@ def test_the_published_recordings_are_the_ones_that_were_measured():
     assert {p.name: hashlib.sha256(p.read_text(encoding="utf-8").encode()).hexdigest() for p in DATA.glob("*.json")} == FINGERPRINTS
 
 
-@pytest.mark.parametrize("name", [n for n in FINGERPRINTS if not n.startswith("m01")])  # mission 1 has no replay
+@pytest.mark.parametrize("name", [n for n in FINGERPRINTS if n != "m01-granite4-micro-recipients.json"])  # measured with the old rule: see test_webdata_1
 def test_the_engine_still_says_the_same_about_every_recording(name):
     _, result = replay(DATA / name, [d for d in load(name)["defenses"] if d in DEFENSES])
     assert [r.outcome for r in result.records] == [r["outcome"] for r in load(name)["records"]]

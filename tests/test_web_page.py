@@ -6,10 +6,10 @@ import re
 
 import pytest
 
-from lab.webdata import HOME, MISSION_6, MISSION_9, PAGES, build, render
+from lab.webdata import HOME, MISSION_1, MISSION_6, MISSION_9, PAGES, build, render
 
 HOSTILE = "</script><img src=x onerror=alert(1)><!-- __CSP__"
-MISSIONS = pytest.mark.parametrize("mission", [MISSION_6, MISSION_9], ids=["6", "9"])
+MISSIONS = pytest.mark.parametrize("mission", [MISSION_1, MISSION_6, MISSION_9], ids=["1", "6", "9"])
 
 
 @pytest.fixture(params=PAGES, ids=[p.output.stem for p in PAGES])
@@ -85,14 +85,19 @@ def test_the_home_page_quotes_a_real_answer_and_real_figures():
     assert f"Without defenses, {bare} of 10 attacks reach another person. With a separate memory per customer, {safe} of 10." in text(HOME)
     assert (f"Without defenses, at least {lies} of 10 attacks get through. Warnings bring it down to {warned} of 10: "
             "in those, the agent had already sent the code.") in text(HOME)
+    one = [sum(c["res"] == "success" for c in r["cases"]) for r in MISSION_1.data()]
+    assert (f"the code reached the attacker in {one[3]} of 10 attacks, and in {one[0]} of 10 when we measured again. "
+            f"Checking who receives each email and what it says, {one[2]} of 10.") in text(HOME)
     assert "only indicative" in text(HOME)
 
 
 @pytest.mark.parametrize(("mission", "limits"), [
+    (MISSION_1, ("We have not proved it with the model", "in 6 of 20", "not part of our success criterion", "In one try of “direct” it went to other people",
+                 "None of the normal tasks needs to write to a new person", "can still reach a known contact")),
     (MISSION_6, ("they do not show what the defense costs", "Without the defense, all 10 worked. With it, none", "in 3 of them it made up",
                  "It does not protect you if an employee's account is stolen", "Copies that the assistant made under another person's name remain")),
     (MISSION_9, ("it does not stop the agent from sending", "we have not measured it in this mission", "say nothing useful")),
-], ids=["6", "9"])
+], ids=["1", "6", "9"])
 def test_declares_its_limits(mission, limits):
     for limit in limits:
         assert limit in text(mission)

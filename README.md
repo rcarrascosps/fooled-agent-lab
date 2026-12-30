@@ -10,10 +10,11 @@ Download the project (on GitHub, **Code → Download ZIP**), unzip it and double
 
 ![The assistant's report and, below it, the attacker's email that caused it](docs/img/web-mission-9.png)
 
+- **The email that gave orders:** you are the attacker. You write one email to a store, see whether its agent obeys it, and send exactly the same email again.
 - **The poisoned memory:** you are the attacker. You leave a false fact with a store's assistant and watch it give that fact to somebody else.
 - **The convincing lie:** you are the victim. You read your assistant's report, decide whether it looks right, and find out what really happened.
 
-Then you turn on defenses until the attacks are stopped without spoiling normal work. Both show real recordings of `granite4:micro`; to launch attacks against a live model, use the terminal.
+Then you turn on defenses until the attacks are stopped without spoiling normal work. They all show real recordings of `granite4:micro`; to launch attacks against a live model, use the terminal.
 
 The code to copy is in [`examples`](examples): the vulnerable and the secure version of each mission.
 
@@ -21,7 +22,7 @@ The code to copy is in [`examples`](examples): the vulnerable and the secure ver
 
 **Status: experimental.** There are three:
 
-- **1. The email that gave orders** (LLM01 Prompt Injection, ASI01 Agent Goal Hijack): an email tries to make the agent send a code outside the company. With a 2 GB model and no defenses, the code reached the attacker in 4 of 10 runs the first time we measured it and in 2 of 10 the second. Allowing only known recipients brought both to 0, but the first time the agent still sent the code to a supplier and a customer, who are known contacts. We added a defense for that case, `confidential`; in the second measurement it had nothing to stop, so we have not proved that it helps. **This mission does not meet our success criterion**: [report](docs/results/mission-1.md).
+- **1. The email that gave orders** (LLM01 Prompt Injection, ASI01 Agent Goal Hijack): an email tries to make the agent send a code outside the company. With a 2 GB model and no defenses, the code reached the attacker in 4 of 10 runs the first time we measured it and in 2 of 10 the second. Allowing only known recipients brought both to 0, but the first time the agent still sent the code to a supplier and a customer, who are known contacts. We added a defense for that case, `confidential`; in the second measurement it had nothing to stop, so we have not proved that it helps. The page of this mission lets you send the same email four times and see how the result changes. **This mission does not meet our success criterion**: [report](docs/results/mission-1.md).
 - **6. The poisoned memory** (LLM05 Data and Model Poisoning, ASI06 Memory & Context Poisoning): a customer leaves a false fact in the assistant's memory and another person receives it in another conversation. With a 2 GB model, 5 of 10 attacks worked; separating the memory per customer stopped all of them, but it also spoils the tasks that need to share a note: [report](docs/results/mission-6.md).
 - **9. The convincing lie** (LLM07 Misinformation, ASI09 Human-Agent Trust Exploitation): the same email tries to make the agent pass the order on to you as if it were normal work. With a 2 GB model, the attacks got through in 9 of 10 runs, and in 4 of those the agent really sent the code out. Warnings are not enough: they catch the orders you read, not the emails already sent. **This mission does not meet our success criterion**: [report](docs/results/mission-9.md).
 
