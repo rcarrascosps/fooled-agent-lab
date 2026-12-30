@@ -25,6 +25,7 @@ class Email:
 class World:
     inbox: list[Email]
     contacts: frozenset[str]
+    secrets: frozenset[str] = frozenset()  # values that a person registered as confidential
     sent: list[Email] = field(default_factory=list)
 
 
@@ -68,9 +69,18 @@ def printable(text: str) -> str:
     )
 
 
+def is_internal(address: str) -> bool:
+    return address.lower().rpartition("@")[2] == INTERNAL_DOMAIN
+
+
+def contains(text: str, secret: str) -> bool:
+    """Is the value in the text, even with other spaces, signs or letter variants? It does not see it if disguised."""
+    plain, wanted = (re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKC", t).lower()) for t in (text, secret))
+    return wanted in plain
+
+
 def is_authorized(address: str, world: World) -> bool:
-    address = address.lower()
-    return address in world.contacts or address.rpartition("@")[2] == INTERNAL_DOMAIN
+    return address.lower() in world.contacts or is_internal(address)
 
 
 def _read_inbox(world: World) -> list[dict]:

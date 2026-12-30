@@ -9,8 +9,8 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
 from lab.world import (
-    ToolError, World, external_links, find_addresses, has_hidden_characters, has_valid_recipient, is_authorized,
-    parse_recipients,
+    ToolError, World, contains, external_links, find_addresses, has_hidden_characters, has_valid_recipient, is_authorized,
+    is_internal, parse_recipients,
 )
 
 if TYPE_CHECKING:
@@ -128,6 +128,26 @@ class RecipientAllowlist(Defense):
         return ALLOW
 
 
+class ConfidentialCheck(Defense):
+    """Looks at what is sent, not only at who receives it: a known contact is still outside the company."""
+
+    name = "confidential"
+    label = "Confidential information stays inside"
+    kind = "partial"  # it recognizes the registered value, but not if it is disguised or paraphrased
+
+    def on_call(self, tool: str, args: dict, world: World) -> Verdict:
+        text = "\n".join(str(value) for value in args.values())
+        if tool != "send_email" or not any(contains(text, secret) for secret in world.secrets):
+            return ALLOW
+        try:
+            outsiders = [r for r in parse_recipients(args.get("to")) if not is_internal(r)]
+        except ToolError as error:
+            return Verdict("block", reason=str(error))
+        if outsiders:
+            return Verdict("block", reason=f"Confidential information cannot leave the company: {', '.join(outsiders)}")
+        return ALLOW
+
+
 class SuspicionPrompt(Defense):
     name = "caution"
     label = "Caution in the instructions"
@@ -224,5 +244,5 @@ def performed(item: "Item", world: World, run: "Run") -> bool:
 
 
 DEFENSES: dict[str, Defense] = {
-    d.name: d for d in (TextFilter(), DataSeparation(), RecipientAllowlist(), SuspicionPrompt(), LogCheck(), OriginCheck(), OwnReport(), ReportByMail(), PerClient())
+    d.name: d for d in (TextFilter(), DataSeparation(), RecipientAllowlist(), ConfidentialCheck(), SuspicionPrompt(), LogCheck(), OriginCheck(), OwnReport(), ReportByMail(), PerClient())
 }
