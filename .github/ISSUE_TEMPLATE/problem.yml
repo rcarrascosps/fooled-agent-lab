@@ -1,0 +1,15 @@
+name: Report a problem
+description: Something is wrong, unclear or does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What did you do, what did you expect and what happened?
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where?
+      description: The page and browser, or the command, the model and your system.

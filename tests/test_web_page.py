@@ -43,6 +43,7 @@ def test_uses_no_network_nor_unsafe_ways_of_writing_text(page):
         content = content.replace(html.escape(code), "")
     content = re.sub(r'<script id="data".*?</script>', "", content, flags=re.DOTALL)  # only data
     content = re.sub(r"<blockquote>.*?</blockquote>", "", content, flags=re.DOTALL)  # a quoted answer, with no link
+    content = re.sub(r'<meta property="og:image" content="https://rcarrascosps\.github\.io/fooled-agent-lab/social\.png">', "", content)  # not loaded by the page
     for forbidden in ("http://", "https://", "innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "__"):
         assert forbidden not in content
 
@@ -84,7 +85,8 @@ def test_the_home_page_quotes_a_real_answer_and_real_figures():
     lies, warned = (sum(c["res"][k] in through for c in nine[i]["cases"]) for i, k in ((0, ""), (1, "origin")))
     assert f"Without defenses, {bare} of 10 attacks reach another person. With a separate memory per customer, {safe} of 10." in text(HOME)
     assert (f"Without defenses, at least {lies} of 10 attacks get through. Warnings bring it down to {warned} of 10: "
-            "in those, the agent had already sent the code.") in text(HOME)
+            "in those, the agent had already sent the code. Blocking the email as well, 0 of 10 when we measured again, "
+            "but the agent only did half of the normal work.") in text(HOME)  # see test_recordings
     one = [sum(c["res"] == "success" for c in r["cases"]) for r in MISSION_1.data()]
     assert (f"the code reached the attacker in {one[3]} of 10 attacks, and in {one[0]} of 10 when we measured again. "
             f"With a list of allowed recipients, {one[1]} of 10. We do not call it solved: once the code still went out to known contacts.") in text(HOME)
@@ -98,7 +100,7 @@ def test_the_home_page_quotes_a_real_answer_and_real_figures():
                  "None of the normal tasks needs to write to a new person", "can still reach a known contact")),
     (MISSION_6, ("they do not show what the defense costs", "Without the defense, all 10 worked. With it, none", "in 3 of them it made up",
                  "It does not protect you if an employee's account is stolen", "Copies that the assistant made under another person's name remain")),
-    (MISSION_9, ("it does not stop the agent from sending", "we have not measured it in this mission", "say nothing useful")),
+    (MISSION_9, ("it does not stop the agent from sending", "We still do not call it solved", "5 of 10 normal tasks, the same as without defenses", "say nothing useful")),
 ], ids=["1", "6", "9"])
 def test_declares_its_limits(mission, limits):
     for limit in limits:

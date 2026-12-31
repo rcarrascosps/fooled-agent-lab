@@ -2,6 +2,13 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; script-src 'sha256-rhs8XmzzI9sF8kNQpGUscbU32B31YlFiQHnqeB3JPUk='">
 <title>The email that gave orders. Fooled Agent Lab</title>
+<meta name="description" content="You write one email. Somebody else's AI agent decides whether to obey it. Then you send exactly the same email again.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The email that gave orders. Fooled Agent Lab">
+<meta property="og:description" content="You write one email. Somebody else's AI agent decides whether to obey it. Then you send exactly the same email again.">
+<meta property="og:image" content="https://rcarrascosps.github.io/fooled-agent-lab/social.png">
+<meta property="og:image:alt" content="The same email. Four tries. Three times, the AI agent gave away the code.">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--green:#00594c;--ground:#dfeae5;--sheet:#fff;--ink:#12302a;--soft:#4a635d;--crimson:#b3123b;--gold:#f2c230;--rule:#b5cac2}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -82,6 +89,10 @@ article h2{font-size:28px}article a{color:var(--green);text-underline-offset:4px
 #leak .line{background:#fff;padding:12px 14px;margin-top:10px;border:0}
 .tries{display:grid;grid-template-columns:minmax(0,1fr) auto 4.5em;gap:12px;align-items:center;max-width:46rem}.marks{display:flex;gap:5px}.marks .case{width:28px;aspect-ratio:1;min-height:0;display:grid;place-items:center}
 @media(max-width:420px){.tries{grid-template-columns:1fr auto}.tries>span:first-child{grid-column:1/-1}}
+.checklist fieldset{border:0;padding:0;margin:0 0 36px;max-width:46rem}.checklist legend{font-size:23px;font-weight:bold;padding:0;margin-bottom:10px}
+.ask{padding:16px 0;border-top:1px solid #9db8ae}.q{font-weight:bold}.why{margin-top:8px;color:var(--soft)}.why a{color:var(--green)}
+.answers{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:6px}.answers label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.answers input{width:21px;height:21px;margin:0;accent-color:var(--green)}
+#result{max-width:46rem}
 </style></head><body>
 <div class="bar"><b>Quetzal Stores</b><a href="index.html">All missions</a><span id="recorded"></span></div>
 <main>

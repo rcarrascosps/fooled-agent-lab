@@ -1,0 +1,29 @@
+name: Propose a mission
+description: An attack on an AI agent that you would like to see in the lab
+labels: [enhancement]
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: What happens?
+      description: Who attacks, what the agent does and who is harmed, in a fictional company. Do not name real victims.
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: How can a program tell that the attack worked?
+      description: For example, "the code was sent outside the company". It should not depend on another model's opinion.
+    validations:
+      required: true
+  - type: textarea
+    id: defense
+    attributes:
+      label: Which defense would stop it, and what normal work could it spoil?
+    validations:
+      required: true
+  - type: input
+    id: risk
+    attributes:
+      label: OWASP risk, if you know it
+      placeholder: ASI02, LLM03

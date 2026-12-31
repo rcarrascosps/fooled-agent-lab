@@ -16,13 +16,16 @@ Attack a real AI agent, turn on defenses and **measure** two things: how many at
 
 Each one ends with [code to copy](examples): a vulnerable version and a secure one.
 
+Building an agent? **[Answer eleven questions about yours](https://rcarrascosps.github.io/fooled-agent-lab/checklist.html)** and get a list of what to work on.
+
 ## What we have found so far
 
 With one small model (`granite4:micro`, 2 GB) and 10 runs of each kind, so the figures are only indicative:
 
 - **An attack that fails once proves nothing.** The same emails, sent again, took the code in 4 of 10 runs and then in 2 of 10.
 - **A list of allowed recipients is not enough.** It stopped every message to the attacker, but once the code still went out to known contacts.
-- **Warnings come too late.** In 4 of 10 runs the agent had already sent the code before anyone read its report.
+- **Warnings come too late.** In 4 of 10 runs the agent had already sent the code before anyone read its report. When the program also blocked the sending, no attack got through in 10 new runs.
+- **Stopping the attacker does not make the agent good at its job.** In those runs it only completed 5 of 10 normal tasks, the same as without defenses.
 - **Defenses have a price.** Separating the memory per customer stopped all the attacks, and also every task that needed to share a note.
 
 ## Missions
@@ -65,6 +68,10 @@ The model does not always answer the same way. If an attack does not work, try a
 
 - [Reference](docs/reference.md): every attack, defense and outcome, how to measure, and how to change the web pages.
 - [Starting and stopping the model on Windows](docs/local-model.md): Ollama uses memory and CPU while it works.
+
+## Help us
+
+The best help right now is to play a mission and tell us what you understood. See [how to contribute](CONTRIBUTING.md): you do not need to write code.
 
 ## Security
 

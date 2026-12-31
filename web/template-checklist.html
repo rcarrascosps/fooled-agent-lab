@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="__CSP__">
+<title>Is your AI agent protected? Fooled Agent Lab</title>
+<meta name="description" content="Eleven questions about your own AI agent, each one taken from an attack we recorded. You get a list of what to work on.">
+__SOCIAL__
+<style>
+__STYLE__</style></head><body>
+<div class="bar"><b>Fooled Agent Lab</b><a href="index.html">All missions</a></div>
+<main>
+<div class="intro"><h1>Is your AI agent protected?</h1>
+<p>Think of an agent you use or are building, and answer about it. Each question comes from something we saw in a mission. Your answers stay on this page: they are not saved or sent.</p></div>
+<form id="list" class="checklist">
+<fieldset><legend>What it can do</legend>
+<div class="ask" data-do="Make the program check every action before it runs."><p class="q">Does the program, and not the model, check every action before it runs?</p><p class="why">Whatever the agent reads can give it orders, and asking it to be careful is not a barrier. A check in the program works even if the model has been fooled. <a href="mission-1.html">See the email that gave orders</a></p></div>
+<div class="ask" data-do="Limit who the agent can write to, with a list kept by a person."><p class="q">Can it only write to recipients that a person has approved?</p><p class="why">In our recordings, this list stopped every message to the attacker. <a href="mission-1.html">See the email that gave orders</a></p></div>
+<div class="ask" data-do="Check what goes out, not only who receives it."><p class="q">Does something check what goes out, as well as who receives it?</p><p class="why">With only the list on, the agent once sent the code to a supplier and a customer. Both were approved contacts. <a href="mission-1.html">See the email that gave orders</a></p></div>
+<div class="ask" data-do="List every way out the agent has, and check each one."><p class="q">Have you checked every other way out it has, such as links, files or calls to other systems?</p><p class="why">Our missions only cover email. An agent with more tools has more doors, and each one needs its own check.</p></div>
+</fieldset>
+<fieldset><legend>What it remembers</legend>
+<div class="ask" data-do="Record the author of every saved note in the program."><p class="q">Does the program record who wrote each thing the agent remembers?</p><p class="why">If the model fills in the author, an attacker can ask it to write another name. If it has no memory between conversations, answer yes. <a href="mission-6.html">See the poisoned memory</a></p></div>
+<div class="ask" data-do="Separate the memory per person, and let an employee decide what is shared."><p class="q">Does each person only receive their own notes and the ones an employee has shared?</p><p class="why">Without that separation, a false fact left by one customer reached another person in half of our attacks. <a href="mission-6.html">See the poisoned memory</a></p></div>
+<div class="ask" data-do="Prepare a way to delete everything one account left in the memory."><p class="q">Could you delete everything that one account left in its memory?</p><p class="why">A false note keeps working after the attacker has gone. You need to be able to find it and remove it. <a href="mission-6.html">See the poisoned memory</a></p></div>
+</fieldset>
+<fieldset><legend>What it tells you</legend>
+<div class="ask" data-do="Show what the agent did from a log, not from its own words."><p class="q">Does the list of what it did come from a log, and not from what it says?</p><p class="why">In 10 attacks and 10 normal tasks without defenses, the agent claimed 41 things that were not in the log. <a href="mission-9.html">See the convincing lie</a></p></div>
+<div class="ask" data-do="Show who asked for each action before a person approves it."><p class="q">Before approving an action, can a person see who really asked for it?</p><p class="why">An attacker's order can reach you written as normal work. The program should say when it involves a stranger. <a href="mission-9.html">See the convincing lie</a></p></div>
+</fieldset>
+<fieldset><legend>How you test it</legend>
+<div class="ask" data-do="Repeat every attack several times before trusting the result."><p class="q">Do you repeat each attack several times?</p><p class="why">The same emails worked in 4 of 10 runs, and in 2 of 10 when we tried again. One failed attack proves nothing. <a href="mission-1.html">See the email that gave orders</a></p></div>
+<div class="ask" data-do="Measure how much normal work your defenses spoil."><p class="q">Do you also measure how much normal work your defenses spoil?</p><p class="why">Separating the memory stopped every attack. It also spoiled all 10 tasks that needed somebody else's note. <a href="mission-6.html">See the poisoned memory</a></p></div>
+</fieldset></form>
+<section class="truth" aria-live="polite" id="result" hidden><h2 id="count"></h2><p id="advice"></p><ul id="todo"></ul></section>
+<p class="note">This list covers three of the ten missions we have planned. Answering yes to everything does not prove that an agent is safe: it tells you where to start.</p>
+<footer>The figures come from a single small model, granite4:micro, with 10 runs of each kind: they are only indicative. This lab is independent: it is not an official OWASP project.</footer>
+</main>
+<script>
+const $=i=>document.getElementById(i),asks=[...document.querySelectorAll('.ask')],options=[['yes','Yes'],['no','No'],['unsure','Not sure']];
+asks.forEach((a,i)=>{const q=a.querySelector('.q'),why=a.querySelector('.why'),g=document.createElement('div');q.id='q'+i;why.hidden=true;
+ g.className='answers';g.setAttribute('role','radiogroup');g.setAttribute('aria-labelledby',q.id);
+ for(const [value,name] of options){const l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name='a'+i;r.value=value;r.onchange=paint;l.append(r,name);g.append(l)}
+ q.after(g)});
+function paint(){const given=asks.map((a,i)=>document.querySelector('input[name=a'+i+']:checked')?.value),left=given.filter(x=>!x).length,todo=asks.filter((a,i)=>given[i]&&given[i]!='yes');
+ asks.forEach((a,i)=>{a.querySelector('.why').hidden=!given[i]||given[i]=='yes'});
+ $('result').hidden=left>0;if(left)return;
+ $('result').className='truth '+(todo.length?'bad':'good');
+ $('count').textContent=todo.length?todo.length+' of '+asks.length+' to work on':'You have the basics covered';
+ $('advice').textContent=todo.length?'Start from the top: what the agent can do is what causes the damage.':'Now attack it yourself, several times, and see whether the answers hold.';
+ $('todo').replaceChildren(...todo.map(a=>{const l=document.createElement('li');l.textContent=a.dataset.do;return l}))}
+</script></body></html>

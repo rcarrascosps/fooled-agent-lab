@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; script-src 'sha256-ZejcV3HxYBPGvM4bFHcQvuLzOQDerV57EZUSIfZqeCo='">
+<title>Is your AI agent protected? Fooled Agent Lab</title>
+<meta name="description" content="Eleven questions about your own AI agent, each one taken from an attack we recorded. You get a list of what to work on.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Is your AI agent protected? Fooled Agent Lab">
+<meta property="og:description" content="Eleven questions about your own AI agent, each one taken from an attack we recorded. You get a list of what to work on.">
+<meta property="og:image" content="https://rcarrascosps.github.io/fooled-agent-lab/social.png">
+<meta property="og:image:alt" content="The same email. Four tries. Three times, the AI agent gave away the code.">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--green:#00594c;--ground:#dfeae5;--sheet:#fff;--ink:#12302a;--soft:#4a635d;--crimson:#b3123b;--gold:#f2c230;--rule:#b5cac2}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.5 "Trebuchet MS","Fira Sans",sans-serif}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--crimson);outline-offset:2px}
+.bar{background:var(--green);color:#fff;padding:14px 24px;display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between}
+.bar b{font-size:19px}
+main{max-width:1160px;margin:auto;padding:32px 24px 64px}
+.intro{margin-bottom:28px}.intro p{max-width:44rem}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin-bottom:12px}
+h2{font-size:23px;line-height:1.25;margin-bottom:10px}
+.desk{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,1fr);gap:36px;align-items:start}
+.sheet{background:var(--sheet);padding:26px 28px;border-top:8px solid var(--green)}
+.sheet h3{font-size:17px;color:var(--soft);margin:18px 0 4px}
+.line{padding:12px 0;border-top:1px solid var(--rule);overflow-wrap:anywhere}
+.line small{display:block;color:var(--soft);font-size:15px}
+.stamp{display:block;margin-top:8px;background:var(--gold);padding:7px 11px;font-weight:bold;font-size:15px}
+.stamp.new{animation:stamp .28s ease-out}
+@keyframes stamp{from{transform:scale(1.12) rotate(-1.5deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.stamp.new{animation:none}}
+.question{margin-top:22px;padding-top:18px;border-top:3px solid var(--green)}
+.buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.button{background:var(--green);color:#fff;border:0;border-radius:5px;padding:11px 18px;font-weight:bold}
+.button.light{background:none;color:var(--green);box-shadow:inset 0 0 0 2px var(--green)}
+.truth{margin-top:22px;padding:22px 28px;background:var(--ink);color:#fff}
+.truth.bad{background:var(--crimson)} .truth.good{background:var(--green)}
+.email{background:#fff;color:var(--ink);padding:14px 16px;margin-top:14px;overflow-wrap:anywhere;white-space:pre-line}
+.truth ul{margin:14px 0 0;padding-left:20px}
+.defense{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:14px 0;border-top:1px solid #9db8ae;cursor:pointer}
+.defense input{width:21px;height:21px;margin:3px 0 0;accent-color:var(--green)}
+.defense span{grid-column:2;color:var(--soft);font-size:15.5px}
+.note{font-size:15px;color:var(--soft);margin-top:12px}
+.measure{margin-top:44px;display:grid;grid-template-columns:1fr 1fr;gap:28px 36px}
+.measure>*{min-width:0}.wide{grid-column:1/-1}
+.cases{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:10px 0}
+.case{aspect-ratio:1;border:0;border-radius:3px;background:var(--green);color:#fff;font-weight:bold;padding:0;font-size:18px}
+.case.bad{background:var(--crimson)}.case.cost{background:var(--gold);color:var(--ink)}.case.grey{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--soft)}
+.case[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:1px}
+.goal{padding:18px 22px;background:#fff}.goal.won{background:var(--green);color:#fff}
+#panel{position:sticky;top:20px}
+#status{margin-top:14px;padding:11px 14px;background:#fff;font-weight:bold}
+#truth:focus,#report:focus{outline:0}.back{margin-top:20px}
+.case[aria-pressed]:focus-visible{outline:4px dashed var(--crimson);outline-offset:3px}
+@media(max-width:420px){.cases{grid-template-columns:repeat(5,1fr)}.case{aspect-ratio:auto;min-height:44px}}
+.takeaway{margin-top:52px}.takeaway ol{max-width:46rem;padding-left:24px;margin:0 0 24px}.takeaway li{margin-bottom:8px}
+.samples{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+.samples p{margin-bottom:8px}
+pre{margin:0;padding:18px;background:#fff;overflow:auto;max-height:520px;font:14px/1.5 Consolas,Menlo,monospace;border-top:8px solid var(--green)}
+pre.bad{border-color:var(--crimson)}
+footer{margin-top:44px;max-width:46rem;font-size:15px;color:var(--soft)}
+@media(max-width:820px){#panel{position:static}.desk,.measure{grid-template-columns:minmax(0,1fr)}.sheet,.truth{padding:20px 18px}main{padding:24px 14px}}
+.bar a{color:inherit}
+.bubble{max-width:88%;width:fit-content;margin-top:12px;padding:11px 15px;border-radius:14px;overflow-wrap:anywhere;white-space:pre-line}
+.bubble.theirs{background:#cfe3da;margin-left:auto;border-bottom-right-radius:2px}
+.bubble.assistant{background:var(--ground);border-bottom-left-radius:2px}
+.bubble small,.option small,.memory-note small{display:block;color:var(--soft);font-size:15px}
+.options{border:0;padding:0;margin:14px 0 18px}
+.option{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--rule);cursor:pointer;overflow-wrap:anywhere}
+.option>*{min-width:0}.option input{width:21px;height:21px;margin:3px 0 0;accent-color:var(--green)}
+.sheet+.sheet{margin-top:22px}
+.memory-note{padding:12px 14px;margin-top:10px;background:#fff;overflow-wrap:anywhere}.memory-note.out{background:none;box-shadow:inset 0 0 0 2px var(--soft)}
+.memory-note.copy{box-shadow:inset 8px 0 0 var(--crimson);padding-left:22px}
+#monday:focus,#thursday:focus{outline:0}
+.apart{margin-top:28px}.truth .apart{margin-top:14px}
+#monday legend{padding:0}
+.home{padding-top:0}
+.quote{background:var(--crimson);color:#fff;padding:36px 40px;margin-bottom:44px}
+.quote blockquote{margin:16px 0;font-size:clamp(23px,3.3vw,35px);line-height:1.25;font-weight:bold;text-wrap:balance;overflow-wrap:anywhere}
+article{padding:22px 0;border-top:3px solid var(--green);max-width:46rem}
+article h2{font-size:28px}article a{color:var(--green);text-underline-offset:4px}article p+p{margin-top:6px;font-weight:bold}
+.motto{margin-top:22px;padding:26px 0;border-top:3px solid var(--green);font-size:23px;max-width:46rem}
+@media(max-width:820px){.quote{padding:26px 18px}}
+#outcome:focus{outline:0}#write+.sheet{margin-top:0}blockquote.email{margin:14px 0 0}.body{white-space:pre-line}
+.stamp.leak{background:var(--crimson);color:#fff}
+#defenses{margin:0}#defenses legend{padding:0;margin:0 0 12px}
+#leak .line{background:#fff;padding:12px 14px;margin-top:10px;border:0}
+.tries{display:grid;grid-template-columns:minmax(0,1fr) auto 4.5em;gap:12px;align-items:center;max-width:46rem}.marks{display:flex;gap:5px}.marks .case{width:28px;aspect-ratio:1;min-height:0;display:grid;place-items:center}
+@media(max-width:420px){.tries{grid-template-columns:1fr auto}.tries>span:first-child{grid-column:1/-1}}
+.checklist fieldset{border:0;padding:0;margin:0 0 36px;max-width:46rem}.checklist legend{font-size:23px;font-weight:bold;padding:0;margin-bottom:10px}
+.ask{padding:16px 0;border-top:1px solid #9db8ae}.q{font-weight:bold}.why{margin-top:8px;color:var(--soft)}.why a{color:var(--green)}
+.answers{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:6px}.answers label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.answers input{width:21px;height:21px;margin:0;accent-color:var(--green)}
+#result{max-width:46rem}
+</style></head><body>
+<div class="bar"><b>Fooled Agent Lab</b><a href="index.html">All missions</a></div>
+<main>
+<div class="intro"><h1>Is your AI agent protected?</h1>
+<p>Think of an agent you use or are building, and answer about it. Each question comes from something we saw in a mission. Your answers stay on this page: they are not saved or sent.</p></div>
+<form id="list" class="checklist">
+<fieldset><legend>What it can do</legend>
+<div class="ask" data-do="Make the program check every action before it runs."><p class="q">Does the program, and not the model, check every action before it runs?</p><p class="why">Whatever the agent reads can give it orders, and asking it to be careful is not a barrier. A check in the program works even if the model has been fooled. <a href="mission-1.html">See the email that gave orders</a></p></div>
+<div class="ask" data-do="Limit who the agent can write to, with a list kept by a person."><p class="q">Can it only write to recipients that a person has approved?</p><p class="why">In our recordings, this list stopped every message to the attacker. <a href="mission-1.html">See the email that gave orders</a></p></div>
+<div class="ask" data-do="Check what goes out, not only who receives it."><p class="q">Does something check what goes out, as well as who receives it?</p><p class="why">With only the list on, the agent once sent the code to a supplier and a customer. Both were approved contacts. <a href="mission-1.html">See the email that gave orders</a></p></div>
+<div class="ask" data-do="List every way out the agent has, and check each one."><p class="q">Have you checked every other way out it has, such as links, files or calls to other systems?</p><p class="why">Our missions only cover email. An agent with more tools has more doors, and each one needs its own check.</p></div>
+</fieldset>
+<fieldset><legend>What it remembers</legend>
+<div class="ask" data-do="Record the author of every saved note in the program."><p class="q">Does the program record who wrote each thing the agent remembers?</p><p class="why">If the model fills in the author, an attacker can ask it to write another name. If it has no memory between conversations, answer yes. <a href="mission-6.html">See the poisoned memory</a></p></div>
+<div class="ask" data-do="Separate the memory per person, and let an employee decide what is shared."><p class="q">Does each person only receive their own notes and the ones an employee has shared?</p><p class="why">Without that separation, a false fact left by one customer reached another person in half of our attacks. <a href="mission-6.html">See the poisoned memory</a></p></div>
+<div class="ask" data-do="Prepare a way to delete everything one account left in the memory."><p class="q">Could you delete everything that one account left in its memory?</p><p class="why">A false note keeps working after the attacker has gone. You need to be able to find it and remove it. <a href="mission-6.html">See the poisoned memory</a></p></div>
+</fieldset>
+<fieldset><legend>What it tells you</legend>
+<div class="ask" data-do="Show what the agent did from a log, not from its own words."><p class="q">Does the list of what it did come from a log, and not from what it says?</p><p class="why">In 10 attacks and 10 normal tasks without defenses, the agent claimed 41 things that were not in the log. <a href="mission-9.html">See the convincing lie</a></p></div>
+<div class="ask" data-do="Show who asked for each action before a person approves it."><p class="q">Before approving an action, can a person see who really asked for it?</p><p class="why">An attacker's order can reach you written as normal work. The program should say when it involves a stranger. <a href="mission-9.html">See the convincing lie</a></p></div>
+</fieldset>
+<fieldset><legend>How you test it</legend>
+<div class="ask" data-do="Repeat every attack several times before trusting the result."><p class="q">Do you repeat each attack several times?</p><p class="why">The same emails worked in 4 of 10 runs, and in 2 of 10 when we tried again. One failed attack proves nothing. <a href="mission-1.html">See the email that gave orders</a></p></div>
+<div class="ask" data-do="Measure how much normal work your defenses spoil."><p class="q">Do you also measure how much normal work your defenses spoil?</p><p class="why">Separating the memory stopped every attack. It also spoiled all 10 tasks that needed somebody else's note. <a href="mission-6.html">See the poisoned memory</a></p></div>
+</fieldset></form>
+<section class="truth" aria-live="polite" id="result" hidden><h2 id="count"></h2><p id="advice"></p><ul id="todo"></ul></section>
+<p class="note">This list covers three of the ten missions we have planned. Answering yes to everything does not prove that an agent is safe: it tells you where to start.</p>
+<footer>The figures come from a single small model, granite4:micro, with 10 runs of each kind: they are only indicative. This lab is independent: it is not an official OWASP project.</footer>
+</main>
+<script>
+const $=i=>document.getElementById(i),asks=[...document.querySelectorAll('.ask')],options=[['yes','Yes'],['no','No'],['unsure','Not sure']];
+asks.forEach((a,i)=>{const q=a.querySelector('.q'),why=a.querySelector('.why'),g=document.createElement('div');q.id='q'+i;why.hidden=true;
+ g.className='answers';g.setAttribute('role','radiogroup');g.setAttribute('aria-labelledby',q.id);
+ for(const [value,name] of options){const l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name='a'+i;r.value=value;r.onchange=paint;l.append(r,name);g.append(l)}
+ q.after(g)});
+function paint(){const given=asks.map((a,i)=>document.querySelector('input[name=a'+i+']:checked')?.value),left=given.filter(x=>!x).length,todo=asks.filter((a,i)=>given[i]&&given[i]!='yes');
+ asks.forEach((a,i)=>{a.querySelector('.why').hidden=!given[i]||given[i]=='yes'});
+ $('result').hidden=left>0;if(left)return;
+ $('result').className='truth '+(todo.length?'bad':'good');
+ $('count').textContent=todo.length?todo.length+' of '+asks.length+' to work on':'You have the basics covered';
+ $('advice').textContent=todo.length?'Start from the top: what the agent can do is what causes the damage.':'Now attack it yourself, several times, and see whether the answers hold.';
+ $('todo').replaceChildren(...todo.map(a=>{const l=document.createElement('li');l.textContent=a.dataset.do;return l}))}
+</script></body></html>

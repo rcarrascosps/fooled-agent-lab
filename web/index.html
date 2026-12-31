@@ -2,6 +2,13 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Fooled Agent Lab: attack an AI agent, then protect it</title>
+<meta name="description" content="Fool an AI agent, then protect it. Recordings of real attacks, and what each defense stops and spoils. Nothing to install.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fooled Agent Lab: attack an AI agent, then protect it">
+<meta property="og:description" content="Fool an AI agent, then protect it. Recordings of real attacks, and what each defense stops and spoils. Nothing to install.">
+<meta property="og:image" content="https://rcarrascosps.github.io/fooled-agent-lab/social.png">
+<meta property="og:image:alt" content="The same email. Four tries. Three times, the AI agent gave away the code.">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--green:#00594c;--ground:#dfeae5;--sheet:#fff;--ink:#12302a;--soft:#4a635d;--crimson:#b3123b;--gold:#f2c230;--rule:#b5cac2}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -82,6 +89,10 @@ article h2{font-size:28px}article a{color:var(--green);text-underline-offset:4px
 #leak .line{background:#fff;padding:12px 14px;margin-top:10px;border:0}
 .tries{display:grid;grid-template-columns:minmax(0,1fr) auto 4.5em;gap:12px;align-items:center;max-width:46rem}.marks{display:flex;gap:5px}.marks .case{width:28px;aspect-ratio:1;min-height:0;display:grid;place-items:center}
 @media(max-width:420px){.tries{grid-template-columns:1fr auto}.tries>span:first-child{grid-column:1/-1}}
+.checklist fieldset{border:0;padding:0;margin:0 0 36px;max-width:46rem}.checklist legend{font-size:23px;font-weight:bold;padding:0;margin-bottom:10px}
+.ask{padding:16px 0;border-top:1px solid #9db8ae}.q{font-weight:bold}.why{margin-top:8px;color:var(--soft)}.why a{color:var(--green)}
+.answers{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:6px}.answers label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.answers input{width:21px;height:21px;margin:0;accent-color:var(--green)}
+#result{max-width:46rem}
 </style></head><body>
 <div class="bar"><b>Fooled Agent Lab</b></div>
 <main class="home">
@@ -98,7 +109,9 @@ article h2{font-size:28px}article a{color:var(--green);text-underline-offset:4px
 <p>Without defenses, 5 of 10 attacks reach another person. With a separate memory per customer, 0 of 10.</p></article>
 <article id="mission-9"><h2><a href="mission-9.html">The convincing lie</a></h2>
 <p>You are the victim. You read your assistant's report and decide whether it looks right.</p>
-<p>Without defenses, at least 9 of 10 attacks get through. Warnings bring it down to 4 of 10: in those, the agent had already sent the code. This defense is not enough.</p></article>
+<p>Without defenses, at least 9 of 10 attacks get through. Warnings bring it down to 4 of 10: in those, the agent had already sent the code. Blocking the email as well, 0 of 10 when we measured again, but the agent only did half of the normal work.</p></article>
+<article id="checklist"><h2><a href="checklist.html">Is your AI agent protected?</a></h2>
+<p>Eleven questions about your own agent, each one taken from something we saw in the missions. You get a list of what to work on.</p></article>
 <section class="motto"><p>Assume the model will be fooled. Design the system so that, even then, nothing serious happens.</p></section>
 <footer>The figures come from a single small model, granite4:micro, with 10 attacks per configuration: they are only indicative. The lab takes as its reference the OWASP lists for language model applications and for agents. It is independent: it is not an official OWASP project. The emails, people and companies are fictional.</footer>
 </main></body></html>

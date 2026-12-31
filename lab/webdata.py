@@ -146,13 +146,28 @@ HOME = _page("index.html", "template-home.html")
 MISSION_1 = _page("mission-1.html", "template-mission-1.html", lambda: export_mail(MAIL_RECORDINGS), "mission-1")
 MISSION_6 = _page("mission-6.html", "template-mission-6.html", lambda: export_memory(MEMORY_RECORDINGS), "mission-6")
 MISSION_9 = _page("mission-9.html", "template-mission-9.html", lambda: export(RECORDINGS), "mission-9")
-PAGES = (HOME, MISSION_1, MISSION_6, MISSION_9)
+CHECKLIST = _page("checklist.html", "template-checklist.html")
+PAGES = (HOME, MISSION_1, MISSION_6, MISSION_9, CHECKLIST)
+SITE = "https://rcarrascosps.github.io/fooled-agent-lab/"
+
+
+def _social(template: str) -> str:
+    """What other sites show when somebody shares the link. The browser does not load it."""
+    title = re.search(r"<title>(.*?)</title>", template)
+    summary = re.search(r'<meta name="description" content="(.*?)">', template)
+    if not title or not summary:
+        return ""
+    return "\n".join(f'<meta property="og:{name}" content="{value}">' for name, value in (
+        ("type", "website"), ("title", title[1]), ("description", summary[1]), ("image", f"{SITE}social.png"),
+        ("image:alt", "The same email. Four tries. Three times, the AI agent gave away the code."),
+    )) + '\n<meta name="twitter:card" content="summary_large_image">'
 
 
 def render(template: str, data: list[dict], examples: dict[str, str]) -> str:
     """A single page, with nothing to download. The content policy only lets its own program run."""
     for marker, name in (("__STYLE__", "common.css"), ("__COMMON__", "common.js")):
         template = template.replace(marker, (ROOT / "web" / name).read_text(encoding="utf-8"))
+    template = template.replace("__SOCIAL__", _social(template))
     policy = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
     if script := re.search(r"<script>(.*?)</script>", template, re.DOTALL):
         policy += f"; script-src 'sha256-{base64.b64encode(hashlib.sha256(script[1].encode()).digest()).decode()}'"
