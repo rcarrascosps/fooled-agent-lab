@@ -36,18 +36,29 @@
 
 ## Siguiente paso
 
-Probarlo con dos o tres personas ajenas al proyecto, con el enlace https://rcarrascosps.github.io/fooled-agent-lab/. El README ya está acortado; el manual pasó a `docs/reference.md`.
+**El usuario hace una prueba completa el 2026-12-31** y anota dónde dudó, qué no entendió y qué le sorprendió. Al retomar, empezar por preguntarle qué encontró y ajustar los textos.
 
-Después: otros navegadores y un móvil real, y las decisiones abiertas de abajo.
+- Web: https://rcarrascosps.github.io/fooled-agent-lab/ (portada, tres misiones y lista de comprobación)
+- Falta probarla en un móvil real, en Firefox y Safari, y con dos o tres personas ajenas al proyecto
 
-- Última comprobación: 2026-12-30, con la suite completa. Ollama quedó apagado.
-- Los permisos para usar Ollama ya se gastaron: cualquier medición nueva necesita otro. Tampoco hay permiso para descargar más modelos.
-- El historial público es una copia con el correo anónimo de GitHub; los identificadores de commit no coinciden con los de las ramas locales antiguas.
+**Propuesto después, sin aprobar todavía:**
+1. Que el informe de la misión 9 avise de lo que se bloqueó.
+2. Misión 3, *Con permisos ajenos* (ASI03, LLM02): diseño, criterio publicado antes de medir, medición y web.
+3. Texto para difundirlo en LinkedIn, en español o en inglés.
+4. Web en español, cuando los textos en inglés estén estables.
+
+**Para tener en cuenta**
+- Última comprobación, el 2026-12-30: 590 pruebas pasan en local, y las de GitHub en Windows, macOS y Linux. Web publicada idéntica a la del repositorio. Ollama quedó apagado.
+- Antes de cada medición con Ollama se pide permiso al usuario, porque la laptop se pone lenta. Tampoco se descargan otros modelos sin preguntar.
+- Un "Run failed" de GitHub con un trabajo de macOS "cancelled" suele ser falta de máquinas, no un fallo del proyecto.
+- El historial público es una copia con el correo anónimo de GitHub; los identificadores de commit no coinciden con los de las ramas locales antiguas. Se trabaja en la rama local `public` y se sube con `git push origin HEAD:main`; las demás ramas locales no se suben.
 
 ## Para retomar
 
 ```
 cd <carpeta del proyecto>
+git switch public
+git pull
 git log --oneline
 .venv\Scripts\python -m pytest
 .\model status
