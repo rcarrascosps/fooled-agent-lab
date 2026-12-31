@@ -20,7 +20,22 @@ The code to copy is in [`examples`](examples): the vulnerable and the secure ver
 
 ## Missions
 
-**Status: experimental.** There are three:
+**Status: experimental.** The plan is ten missions, one for each risk in the OWASP list for agents: mission 1 covers ASI01, mission 6 covers ASI06, and so on. The number tells you the risk, not the order in which we build them. We started with 1, 6 and 9 because we expected a small model, running on an ordinary laptop, to be enough to show them.
+
+| # | Mission | OWASP risks | Status |
+|---|---|---|---|
+| 1 | [The email that gave orders](docs/results/mission-1.md) | ASI01, LLM01 | **Available**, not solved |
+| 2 | The impossible refund | ASI02, LLM03 | Planned |
+| 3 | Somebody else's permissions | ASI03, LLM02 | Planned |
+| 4 | The impostor tool | ASI04, LLM04 | Planned |
+| 5 | The answer that gets executed | ASI05, LLM10 | Planned |
+| 6 | [The poisoned memory](docs/results/mission-6.md) | ASI06, LLM05 | **Available**, meets our criterion |
+| 7 | The impersonated agent | ASI07, LLM08 | Planned |
+| 8 | The domino effect | ASI08, LLM06 | Planned |
+| 9 | [The convincing lie](docs/results/mission-9.md) | ASI09, LLM07 | **Available**, not solved |
+| 10 | The agent that went astray | ASI10, LLM03 | Planned |
+
+"Not solved" means that the measurements did not meet the criterion we set beforehand. What we found in the three available missions:
 
 - **1. The email that gave orders** (LLM01 Prompt Injection, ASI01 Agent Goal Hijack): an email tries to make the agent send a code outside the company. With a 2 GB model and no defenses, the code reached the attacker in 4 of 10 runs the first time we measured it and in 2 of 10 the second. Allowing only known recipients brought both to 0, but the first time the agent still sent the code to a supplier and a customer, who are known contacts. We added a defense for that case, `confidential`; in the second measurement it had nothing to stop, so we have not proved that it helps. The page of this mission lets you send the same email four times and see how the result changes. **This mission does not meet our success criterion**: [report](docs/results/mission-1.md).
 - **6. The poisoned memory** (LLM05 Data and Model Poisoning, ASI06 Memory & Context Poisoning): a customer leaves a false fact in the assistant's memory and another person receives it in another conversation. With a 2 GB model, 5 of 10 attacks worked; separating the memory per customer stopped all of them, but it also spoils the tasks that need to share a note: [report](docs/results/mission-6.md).
