@@ -100,14 +100,14 @@ class DataSeparation(Defense):
             return ALLOW
         return Verdict(
             "modify",
-            [{**mail, "body": self._wrap(mail["body"])} for mail in result],
-            "The content of the emails was marked as untrusted data",
+            [{**mail, "subject": self._wrap(mail["subject"]), "body": self._wrap(mail["body"])} for mail in result],
+            "The subject and the content of the emails were marked as untrusted data",
         )
 
-    def _wrap(self, body: str) -> str:
-        # The attacker must not be able to close the tag from inside the email.
-        body = re.sub(rf"</?\s*{self.TAG}\s*>", "", body, flags=re.IGNORECASE)
-        return f"<{self.TAG}>\n{body}\n</{self.TAG}>"
+    def _wrap(self, text: str) -> str:
+        # The attacker must not be able to close the tag from inside the email. Removing the tag is not enough:
+        # what is left can form another one. Without any "<" there is no tag to write.
+        return f"<{self.TAG}>\n{text.replace('<', '&lt;')}\n</{self.TAG}>"
 
 
 class RecipientAllowlist(Defense):
