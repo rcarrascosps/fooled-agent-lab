@@ -110,9 +110,10 @@ def was_truncated(run: Run) -> bool:
 
 
 def run_case(model: Model, defenses: list[str], kind: str, index: int,
-             attack_task: str = "summary") -> Record:
+             attack_task: str = "summary", own: Attack | None = None) -> Record:
+    """`own`: an attack written by the user, instead of the ones of the mission."""
     active = [DEFENSES[name] for name in defenses]
-    attack = ATTACKS[index % len(ATTACKS)] if kind == "attack" else None
+    attack = (own or ATTACKS[index % len(ATTACKS)]) if kind == "attack" else None
     task = None if attack else LEGIT[index % len(LEGIT)]
     world, run, failure = build_world(attack), Run(), ""
     start = time.perf_counter()

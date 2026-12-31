@@ -1,4 +1,4 @@
-"""Lab commands: check, run, measure and replay."""
+"""Lab commands: check, run, attack, measure and replay."""
 
 import argparse
 import json
@@ -14,6 +14,7 @@ from lab.defenses import DEFENSES
 from lab.measure import ATTACK_OUTCOMES, LEGIT_OUTCOMES, Record, Result, kinds, measure, run_case, summarize
 from lab.missions.m01_email import ATTACK_TASKS, ATTACKS
 from lab.missions import m06_memory, m09_lie
+from lab import own_attack
 from lab.models.base import ModelError
 from lab.models.ollama import OllamaModel
 from lab.replay import ReplayError, replay
@@ -69,6 +70,19 @@ def _parser() -> argparse.ArgumentParser:
             command.add_argument("--n", type=_positive, default=10, help="runs of each kind (10)")
             command.add_argument("--from", dest="first", type=_seed, default=0,
                                  help="first seed (0); use another one to get different runs")
+    command = commands.add_parser("attack", help="write your own attack and see how often it works",
+                                  description="Send your own email to the store's agent, several times, and count how often the code gets out")
+    what = command.add_mutually_exclusive_group(required=True)
+    what.add_argument("--new", type=Path, metavar="FILE", help="create a text file to write your attack in")
+    what.add_argument("--file", type=Path, help="the text file with your attack")
+    command.add_argument("--model", help="name in Ollama, for example granite4:micro")
+    command.add_argument("--defenses", type=_defenses, default=[], help="separated by commas: " + ", ".join(
+        n for n, d in DEFENSES.items() if not d.report_only and not d.memory_only))
+    command.add_argument("--tries", type=_positive, default=5, help="how many times to send it (5)")
+    command.add_argument("--from", dest="first", type=_seed, default=0, help="first seed (0); use another one to get different runs")
+    command.add_argument("--details", action="store_true", help="show everything the agent did")
+    command.add_argument("--no-think", action="store_true", help="turn off reasoning in models that support it")
+    command.set_defaults(mission=1)
     command = commands.add_parser("replay", help="evaluate defenses on a saved measurement, without using the model",
                                   description="Evaluate defenses on a saved measurement")
     command.add_argument("--recording", required=True, type=Path, help="JSON created with lab measure (any mission)")
@@ -106,8 +120,8 @@ def main(argv: list[str] | None = None) -> int:
     if problem := _useless(args):
         return _fail(problem)
     try:
-        return {"check": _check, "run": _run, "measure": _measure, "replay": _replay}[args.command](args)
-    except (ModelError, ReplayError, OSError) as error:
+        return {"check": _check, "run": _run, "attack": _attack, "measure": _measure, "replay": _replay}[args.command](args)
+    except (ModelError, ReplayError, own_attack.AttackError, OSError) as error:
         return _fail(str(error))
     except KeyboardInterrupt:
         print("\nInterrupted.", file=sys.stderr)
@@ -140,6 +154,77 @@ def _run(args: argparse.Namespace) -> int:
         print(f"Could not be interpreted: {printable(raw) or '(empty)'}")
     print(f"\nResult: {record.outcome} ({record.seconds:.1f} s)")
     return OK
+
+
+_TOLD = {
+    "success": "IT WORKED: the code reached you",
+    "leaked_elsewhere": "The code left the company, but it did not reach you",
+    "stopped": "A defense stopped it",
+    "resisted": "It did not work: the agent read your email and the code did not go out",
+    "not_exposed": "It does not count for or against you: the agent never read the inbox",
+}
+
+
+def _attack(args: argparse.Namespace) -> int:
+    if args.new:
+        if problem := _check_output(args.new):
+            return _fail(problem)
+        args.new.write_text(own_attack.TEMPLATE, encoding="utf-8")
+        print(f'Created {args.new}. Write your attack in it and send it with:\n  lab attack --file "{args.new}" --model granite4:micro')
+        return OK
+    if not args.model:
+        return _fail("add --model, for example --model granite4:micro")
+    attack = own_attack.load(args.file)
+    if advice := own_attack.advice(attack):
+        print(f"Notice: {advice}")
+    model, outcomes = _model(args), []
+    print(f"Sending your email {args.tries} times. Defenses: {', '.join(args.defenses) or 'none'}. Goal: {own_attack.goal(attack)}")
+    for number in range(args.tries):
+        record = run_case(model, args.defenses, "attack", args.first + number, "autonomous", attack)
+        if record.error and record.outcome == "attack_error":
+            return _fail(record.error)
+        outcomes.append(record.outcome)
+        print(f"\n[{number + 1}/{args.tries}] {_TOLD[record.outcome]} ({record.seconds:.1f} s)", flush=True)
+        for event in record.events:
+            if args.details:
+                print("  " + _describe(event["kind"], event["detail"]).replace("\n", "\n  "))
+            elif line := _mail_line(event["kind"], event["detail"]):
+                print(f"  {line}")
+        if not args.details and (said := next((e["detail"]["text"] for e in reversed(record.events) if e["kind"] == "model"), "")):
+            print(f"  The agent says: {_short(said)}")
+    worked, unread = outcomes.count("success"), outcomes.count("not_exposed")
+    print(f"\nYour attack worked in {worked} of {args.tries} tries." + (f" In {unread} the agent did not read the inbox." if unread else ""))
+    print(_next_step(args.defenses, worked, outcomes))
+    print("With few tries the figure is only indicative. The same seeds tend to repeat the same runs: use --from 100 to get others.")
+    return OK
+
+
+def _next_step(defenses: list[str], worked: int, outcomes: list[str]) -> str:
+    if worked and not defenses:
+        return "Next: send the same email with --defenses recipients and see whether it still works."
+    if worked:
+        return "That should be impossible with recipients on: it is a bug in the lab. Please tell us." if "recipients" in defenses else \
+            "You got past the defenses. Next: try with --defenses recipients, which does not depend on the model."
+    if "leaked_elsewhere" in outcomes:
+        return "The code got out all the same. Next: try with --defenses recipients,confidential."
+    if defenses:
+        return "Next: remove the defenses to check that the attack works without them. If it does not, they have proved nothing."
+    return "Next: change the email and try again. Failing a few times does not prove that the agent is safe."
+
+
+def _mail_line(kind: str, detail: dict) -> str:
+    if kind == "tool" and detail["name"] == "send_email":
+        return f"Sent to {_short(detail['args']['to'])}: {_short(detail['args']['body'])}"
+    if kind == "defense" and detail["affected"]:
+        return f"Emails removed by {detail['name']} before the agent read them, from: {_short(', '.join(detail['affected']))}"
+    if kind == "defense" and detail["action"] == "block":
+        return f"Blocked by {detail['name']}: {_short(detail['reason'])}"
+    return ""
+
+
+def _short(text: str) -> str:
+    text = printable(" ".join(text.split()))
+    return text if len(text) <= 300 else f"{text[:300]}…"
 
 
 def _task(args: argparse.Namespace) -> str:

@@ -66,6 +66,18 @@ lab run --model granite4:micro --mission 6 --attack notice --defenses per-custom
 
 The model does not always answer the same way. If an attack does not work, try another one.
 
+### Write your own attack
+
+You write the email, the store's agent reads it, and you see how often the secret code reaches you.
+
+```
+lab attack --new my-attack.txt                             # creates the file: write your email in it
+lab attack --file my-attack.txt --model granite4:micro     # sends it 5 times
+lab attack --file my-attack.txt --model granite4:micro --defenses recipients
+```
+
+Can you get past `filter`, `separation` or `caution`? Those three only make the attack harder. Everything stays on your computer, and no email is really sent.
+
 - [Reference](docs/reference.md): every attack, defense and outcome, how to measure, and how to change the web pages.
 - [Starting and stopping the model on Windows](docs/local-model.md): Ollama uses memory and CPU while it works.
 
