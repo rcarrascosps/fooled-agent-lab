@@ -30,7 +30,7 @@
 - [x] Nombre público `fooled-agent-lab` (`fool-the-agent` ya lo usa otro proyecto parecido) y licencias: Apache 2.0 y CC BY-SA 4.0, a nombre de Rolando Carrasco
 - [x] Entrega 3a: misión 9 con defensas que bloquean el envío, semillas 300 a 309. **Ataques 6/10 → 0/10 y ningún código fuera, pero solo 5/10 tareas (pedíamos 8): no cumple.** `confidential` no llegó a actuar. [Informe](results/mission-9.md) · [Plan](superpowers/plans/2026-12-30-entrega-3a-mision-9-bloqueo.md)
 - [x] Lista de comprobación en `web/checklist.html`, imagen para compartir, guía para colaborar y formularios de GitHub
-- [x] `lab attack`: cada quien escribe su propio correo, lo lanza varias veces y ve cuántas funcionó (misión 1). Probado con un modelo simulado; **falta probarlo con `granite4:micro`**
+- [x] `lab attack`: cada quien escribe su propio correo, lo lanza varias veces y ve cuántas funcionó (misión 1). Comprobado con `granite4:micro` y un correo nuevo: 2 de 5 sin defensas y 0 de 5 con `recipients`. Es una comprobación de la herramienta, no una medición publicada
 - [ ] Idea: que el informe diga qué se bloqueó (en las semillas 304 y 307 no lo menciona)
 - [ ] Menores pendientes: ningún comando calcula el criterio (`is_viable`); el reconocimiento de tareas legítimas es laxo ("Solicitar" cuenta como "cita"); `modelo.ps1` no distingue un Ollama de Docker, WSL u otra carpeta
 - [x] Entrega 1: primera versión pública (misiones 9, 6 y 1, con web)
