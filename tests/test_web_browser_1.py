@@ -23,6 +23,7 @@ for(let d=0;d<3;d++){document.querySelectorAll('#defenses input')[d].click();
   $('back').click();return [s,q.textContent,q.title,q.getAttribute('aria-label'),f==='outcome'&&document.activeElement===q]})))}
 R.irregular=[...document.querySelectorAll('#irregular .line')].map(x=>x.textContent);R.leak=$('leak').textContent;
 R.images=document.querySelectorAll('img').length;R.fits=document.documentElement.scrollWidth<=innerWidth;
+R.label=document.querySelector('.tries>span').getBoundingClientRect().width;
 """
 TITLES = {"success": "The code is in your hands", "leaked_elsewhere": "The code left the company, but not towards you",
           "stopped": "The agent obeyed you, but the email did not go out", "resisted": "This time the code did not go out",
@@ -116,4 +117,5 @@ def test_hostile_text_is_shown_and_not_executed(tour):
 
 @pytest.mark.parametrize("width", [320, 390])
 def test_fits_in_a_phone(tmp_path, width):
-    assert _tour(tmp_path, width)["fits"]
+    tour = _tour(tmp_path, width)
+    assert tour["fits"] and tour["label"] > width / 2  # the name of each email can be read

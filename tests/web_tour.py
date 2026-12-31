@@ -32,15 +32,15 @@ def run_tour(folder: Path, html_text: str, width: int = 1280) -> dict:
     browser = _browser()
     if not browser:
         if os.environ.get("CI"):
-            pytest.fail("en CI hace falta Chrome o Edge")
+            pytest.fail("Chrome or Edge is needed in CI")
         pytest.skip("Chrome or Edge not found")
-    page, narrow, log = folder / "web.html", folder / "estrecha.html", folder / "chrome.log"
+    page, narrow, log = folder / "web.html", folder / "narrow.html", folder / "chrome.log"
     page.write_text(html_text, encoding="utf-8", newline="\n")
     # Chrome does not allow windows as narrow as a phone
     narrow.write_text(f'<iframe src="web.html" style="border:0;height:800px;width:{width}px">', encoding="utf-8")
     # On Windows, Chrome returns before finishing and does not write to standard output: its log is read instead.
     subprocess.run([browser, "--headless=new", "--disable-gpu", "--no-first-run", "--no-sandbox", "--enable-logging",
-                    f"--log-file={log}", f"--user-data-dir={folder / 'perfil'}", f"--window-size={max(width, 600)},900",
+                    f"--log-file={log}", f"--user-data-dir={folder / 'profile'}", f"--window-size={max(width, 600)},900",
                     f"--screenshot={folder / 'web.png'}", (narrow if width < 500 else page).as_uri()],
                    capture_output=True, timeout=60)
     text = ""

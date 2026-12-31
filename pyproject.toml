@@ -3,11 +3,12 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "fool-the-agent"
+name = "fooled-agent-lab"
 version = "0.0.1"
 description = "Educational AI security lab: attack, defend and measure"
 readme = "README.md"
 requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
 
 [project.optional-dependencies]
 dev = ["pytest"]

@@ -122,8 +122,8 @@ def test_missing_model(server):
     server.routes["/api/chat"] = (404, {"error": "model not found"}, 0)
     with pytest.raises(ModelError, match="ollama pull m:1"):
         chat(server)
-    with pytest.raises(ModelError, match="ollama pull falta:1"):
-        OllamaModel("falta:1", server.url).info()
+    with pytest.raises(ModelError, match="ollama pull missing:1"):
+        OllamaModel("missing:1", server.url).info()
 
 
 def test_other_http_error_shows_the_server_message(server):

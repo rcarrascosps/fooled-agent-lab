@@ -91,10 +91,10 @@ def test_replay_rejects_damaged_files(tmp_path, capsys, text):
     assert "Error" in err and "Traceback" not in err and not (tmp_path / "b.json").exists()
 
 
-def test_replay_rejects_other_missions_defended_and_missing_files(fake, tmp_path, capsys):
-    cli.main(["measure", "--model", "m", "--n", "1", "--output", str(tmp_path / "uno.json")])
+def test_replay_rejects_wrong_defenses_defended_and_missing_files(fake, tmp_path, capsys):
+    cli.main(["measure", "--model", "m", "--n", "1", "--output", str(tmp_path / "one.json")])
     record(tmp_path / "def.json", "--defenses", "caution", n="1")
-    for name in ("uno.json", "def.json", "nada.json"):
+    for name in ("one.json", "def.json", "missing.json"):
         assert replay(tmp_path / name, tmp_path / "b.json", "origin") == 2
     assert not (tmp_path / "b.json").exists()
 

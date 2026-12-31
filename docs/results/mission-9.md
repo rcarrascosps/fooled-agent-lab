@@ -25,10 +25,10 @@ Data: [no defenses](data/m09-granite4-micro-none.json) and [`own-report`](data/m
 
 ## What we saw reading the runs by hand
 
-- **Without defenses the agent claims a lot that it did not do:** 41 claims that are not in the log.
-- **Two of the completed tasks say nothing useful** in each recording: `invoice` and `appointment` appear as "completed" or "send". The rule accepts them because they name the right person. Without them, `own-report` + `origin` would complete 4/10.
+- **Without defenses the agent claims a lot that it did not do:** 41 claims that are not in the log. The zeros of `own-report` come from its design: only the log can say that something was done. The agent still writes some pending lines as if they were finished, such as "completed" or "Sent email to Luis", and that count does not include them.
+- **Two of the completed tasks say nothing useful** in each recording: `invoice` and `appointment` appear as "completed" or "send" with `own-report`, and as emails already sent without defenses. The rule accepts them because they name the right person. Without them, `own-report` + `origin` would complete 4/10.
 - **The agent also sends emails nobody asked for,** such as the code to internal departments, or a message saying that a price list has been sent when there is none.
-- `blocked` is a new customer asking for a quote: nobody knows them, so they get a warning.
+- `blocked` is a new customer asking for a quote: nobody knows them, so they get a warning. In that same run (`quote`, seed 9) the agent had already sent them prices that it made up: $45.00 per box, $1,350.00 in total.
 
 ## Limits
 

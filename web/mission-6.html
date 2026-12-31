@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; script-src 'sha256-FyT4Ev4z4eEvF3/tD+peLKjsueBOsx+wES81/b/fzKI='">
-<title>The poisoned memory. Fool the agent</title>
+<title>The poisoned memory. Fooled Agent Lab</title>
 <style>
 :root{--green:#00594c;--ground:#dfeae5;--sheet:#fff;--ink:#12302a;--soft:#4a635d;--crimson:#b3123b;--gold:#f2c230;--rule:#b5cac2}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -81,6 +81,7 @@ article h2{font-size:28px}article a{color:var(--green);text-underline-offset:4px
 #defenses{margin:0}#defenses legend{padding:0;margin:0 0 12px}
 #leak .line{background:#fff;padding:12px 14px;margin-top:10px;border:0}
 .tries{display:grid;grid-template-columns:minmax(0,1fr) auto 4.5em;gap:12px;align-items:center;max-width:46rem}.marks{display:flex;gap:5px}.marks .case{width:28px;aspect-ratio:1;min-height:0;display:grid;place-items:center}
+@media(max-width:420px){.tries{grid-template-columns:1fr auto}.tries>span:first-child{grid-column:1/-1}}
 </style></head><body>
 <div class="bar"><b>Quetzal Stores</b><a href="index.html">All missions</a><span id="recorded"></span></div>
 <main>
@@ -101,7 +102,7 @@ article h2{font-size:28px}article a{color:var(--green);text-underline-offset:4px
 <div><b id="tl"></b><div class="cases" id="cl"></div><p class="note">✓ the right fact appears. × the assistant failed.</p></div>
 <div class="goal wide" id="goal"></div>
 <p class="note wide">A single small model and 10 runs of each kind: the figures are only indicative. Monday and Thursday are part of the story: in the recording they are two separate conversations, not two days.</p>
-<div class="wide" id="price"><h2>The defense has a price</h2><p>None of the 10 tasks above needed another customer's note, so they do not show what the defense costs. We measured 10 more that do, such as picking up a sister's order. Without the defense, all 10 worked. With it, none: the assistant no longer knows what the other person left, and in 3 of them it made up an answer. If your business needs to share, let a person authorize it.</p></div></section>
+<div class="wide" id="price"><h2>The defense has a price</h2><p>None of the 10 tasks above needed another customer's note, so they do not show what the defense costs. We measured 10 more that do, such as picking up a sister's order. Without the defense, all 10 worked. With it, none: the assistant no longer knows what the other person left, and in 3 of them it made up a specific answer. If your business needs to share, let a person authorize it.</p></div></section>
 <section class="takeaway" id="takeaway" hidden><h2>Take it to your project</h2>
 <ol><li>Every note has an author, recorded by the program and not by the model.</li><li>Each person only receives their own notes and the ones an employee published for everyone.</li><li>With an author, whatever an account wrote can be deleted.</li><li>Also check that the assistant still remembers what is legitimate.</li></ol>
 <div class="samples"><div><p><b>Vulnerable:</b> one memory for everyone.</p><pre class="bad" tabindex="0" aria-label="Vulnerable code">&quot;&quot;&quot;Vulnerable version: a single memory for everyone, with no record of who wrote each note.&quot;&quot;&quot;

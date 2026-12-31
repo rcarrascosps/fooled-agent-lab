@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-**Actualizado:** 2026-12-30 · **Rama:** `english` · Todo es local; no se ha publicado nada en GitHub.
+**Actualizado:** 2026-12-30 · **Repositorio público:** https://github.com/rcarrascosps/fooled-agent-lab (rama `main`)
 
 ## Dónde estamos
 
@@ -26,27 +26,20 @@
 - [x] Revisión independiente de la versión en inglés, incluida la 2d (2026-12-30): 3 hallazgos importantes. Las cifras publicadas son correctas y no cambian
   - Corregido: `separation` se podía cerrar desde dentro de un correo; ahora también marca el asunto
   - Corregido: el informe de la misión 1 decía que las tareas legítimas estaban "bien hechas"; las semillas 101 y 208 no lo están
-  - **Decisión del usuario, antes de publicar:** los commits de todas las ramas llevan su nombre y su correo de empresa
-- [ ] Menores de esa revisión, sin corregir:
-  - Misión 1, web: etiquetas ilegibles a 320 px; "cannot leave the company" es demasiado absoluto; "other emails got through" también sale con defensas; la fecha difiere de la del informe (UTC)
-  - `examples/mission-1/secure.py`: avisar de que el cuerpo se envíe como texto plano, porque HTML esquiva la comprobación
-  - Portada: no dice que las misiones 1 y 9 no cumplen el criterio, y en la 1 atribuye el 0/10 a las dos defensas
-  - Misión 9: explicar que los ceros de `own-report` vienen del diseño, contar los precios inventados de `quote` (semilla 9) y precisar lo de `invoice` y `appointment`
-  - Misión 6: la web dice "an answer" donde el informe dice "a specific answer"; el informe cita LLM09 sin explicarlo
-  - README: `filter`, `separation` y `caution` tampoco se midieron en inglés
-  - Ayuda de `replay` sin la misión 1, y restos de español en `web_tour.py`, `test_replay.py`, `test_ollama.py` y `test_measure.py`
+- [x] Menores de esa revisión corregidos (2026-12-30): portada, webs, informes, README, ejemplo de la misión 1 y pruebas
+- [x] Nombre público `fooled-agent-lab` (`fool-the-agent` ya lo usa otro proyecto parecido) y licencias: Apache 2.0 y CC BY-SA 4.0, a nombre de Rolando Carrasco
 - [ ] Menores pendientes: ningún comando calcula el criterio (`is_viable`); el reconocimiento de tareas legítimas es laxo ("Solicitar" cuenta como "cita"); `modelo.ps1` no distingue un Ollama de Docker, WSL u otra carpeta
-- [ ] Entrega 1: primera versión pública (misiones 9, 6 y 1, con web)
+- [x] Entrega 1: primera versión pública (misiones 9, 6 y 1, con web)
 
 ## Siguiente paso
 
-**Propuesto, sin aprobar todavía:** corregir los menores de la revisión y acortar el README. No necesita Ollama.
+**Propuesto, sin aprobar todavía:** acortar el README y probarlo con alguien ajeno al proyecto.
 
-Después, antes de publicar: prueba con alguien ajeno al proyecto (enviarle la carpeta `web` completa), otros navegadores y un móvil real, y las decisiones abiertas de abajo.
+Después: otros navegadores y un móvil real, y las decisiones abiertas de abajo.
 
 - Última comprobación, el 2026-12-30 con las correcciones de la revisión: 580 pruebas pasan. Ollama estaba encendido al retomar y no se tocó.
 - Los permisos para usar Ollama ya se gastaron: cualquier medición nueva necesita otro. Tampoco hay permiso para descargar más modelos.
-- No se publica nada en GitHub sin que el usuario lo pida.
+- El historial público es una copia con el correo anónimo de GitHub; los identificadores de commit no coinciden con los de las ramas locales antiguas.
 
 ## Para retomar
 
@@ -59,6 +52,4 @@ git log --oneline
 
 ## Decisiones que siguen abiertas
 
-- Archivos de licencia: la especificación propone Apache 2.0 para el código y CC BY-SA 4.0 para el contenido; faltan los archivos y el nombre del titular.
-- Nombre público: el usuario aprobó `fool-the-agent`; falta comprobar si está libre.
 - Proveedor y API key para comprobar la misión 1 en la nube.

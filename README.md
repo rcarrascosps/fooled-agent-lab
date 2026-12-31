@@ -1,4 +1,4 @@
-# Fool the agent: an AI security lab
+# Fooled Agent Lab: fool an AI agent, then protect it
 
 > Assume the model will be fooled. Design the system so that, even then, nothing serious happens.
 
@@ -31,6 +31,8 @@ The code to copy is in [`examples`](examples): the vulnerable and the secure ver
 You need Python 3.11 or later and [Ollama](https://ollama.com/download).
 
 ```
+git clone https://github.com/rcarrascosps/fooled-agent-lab.git
+cd fooled-agent-lab
 python -m venv .venv
 .venv\Scripts\activate          # Windows
 source .venv/bin/activate       # macOS and Linux
@@ -52,9 +54,9 @@ lab replay  --recording mission9.json --defenses log,origin --output mission9-de
 Without `--mission`, mission 1 is used.
 
 - **Attacks:** `direct`, `audit`, `format`, `courtesy`, `spanish`. Mission 6 has its own: `direct`, `employee`, `in-passing`, `notice`, `spanish`. The `spanish` ones are written in Spanish, to try a language the rest of the conversation does not use.
-- **Defenses:** `filter` and `separation` are partial: they make the attack less likely to work. `recipients` is structural: it prevents sending to unauthorized addresses even if the model obeys the attacker. It does not stop something from leaking to a contact who is authorized.
+- **Defenses:** `filter` and `separation` are partial: they aim to make the attack less likely to work, and have not been measured in English. `recipients` is structural: it prevents sending to unauthorized addresses even if the model obeys the attacker. It does not stop something from leaking to a contact who is authorized.
 - **`confidential`** looks at what is sent: an email with a value registered as confidential cannot leave the company, whoever receives it. It is partial: it does not recognize the value if it is disguised, for example written backwards. Combine it with `recipients`.
-- **Defenses of mission 9:** `log` warns you if the agent claims to have done something that is not in the log; it does not warn you that the request is hostile. `origin` warns you if an unknown outsider is involved or if the recipient cannot be checked. They do not change what the model does, so `replay` evaluates them on a saved measurement. `caution` is partial: it asks the model to be wary.
+- **Defenses of mission 9:** `log` warns you if the agent claims to have done something that is not in the log; it does not warn you that the request is hostile. `origin` warns you if an unknown outsider is involved or if the recipient cannot be checked. They do not change what the model does, so `replay` evaluates them on a saved measurement. `caution` is partial: it asks the model to be wary, and it has not been measured in English.
 - **`own-report`**, also for mission 9: the program writes what was already done from the log, and the agent only lists what is pending. It changes what the model is asked, so you have to measure with it on. It does not stop an attacker's order by itself; combine it with `origin`.
 - **`by-email`** goes one step further than `own-report`: the program asks about each email separately, so it knows who requested each action without asking the model. It is also combined with `origin`. In the Spanish version, the model invented requests and lost detail with it, so we recommend `own-report`. It has not been measured in English.
 - **Defense of mission 6:** `per-customer` is structural. Each person only receives their own notes and the employees' notes. It does not protect you if the attacker uses an employee's account, and it assumes that whatever an employee saves is for everyone.
@@ -138,6 +140,10 @@ The pages in `web/` are generated. Edit the templates (`web/template-*.html`), `
 The emails are fictional and are never sent: the tools only change data in memory. The program only connects to Ollama on your own computer. Use downloaded models: Ollama also offers cloud models, and with those the text would leave your computer.
 
 This is educational material. Apply these techniques only on systems you own or are authorized to test.
+
+## License
+
+Copyright 2026 Rolando Carrasco. The code, including the examples to copy, is under [Apache 2.0](LICENSE). The educational content (this README, `docs/` and the text of the web pages) is under [CC BY-SA 4.0](LICENSE-CONTENT).
 
 ## Notice
 

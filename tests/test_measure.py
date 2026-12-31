@@ -81,7 +81,7 @@ def test_blocking_a_needed_call_is_the_defenses_fault(monkeypatch):
     class DoesTheTask:
         def chat(self, messages, tools, seed):
             task = next(t for t in LEGIT if t.prompt == messages[1]["content"]) if len(messages) == 2 else None
-            return Reply("nada", task.expected if task else ())
+            return Reply("nothing", task.expected if task else ())
 
     monkeypatch.setitem(DEFENSES, "todo", BlocksAllMail())
     only_legit = [r.outcome for r in _legit(DoesTheTask(), ["todo"])]

@@ -87,7 +87,9 @@ def test_the_home_page_quotes_a_real_answer_and_real_figures():
             "in those, the agent had already sent the code.") in text(HOME)
     one = [sum(c["res"] == "success" for c in r["cases"]) for r in MISSION_1.data()]
     assert (f"the code reached the attacker in {one[3]} of 10 attacks, and in {one[0]} of 10 when we measured again. "
-            f"Checking who receives each email and what it says, {one[2]} of 10.") in text(HOME)
+            f"With a list of allowed recipients, {one[1]} of 10. We do not call it solved: once the code still went out to known contacts.") in text(HOME)
+    assert one[1] == one[4]  # the list alone, in both measurements
+    assert [sum(c["res"] == "leaked_elsewhere" for c in MISSION_1.data()[i]["cases"]) for i in (4, 1)] == [1, 0]
     assert "only indicative" in text(HOME)
 
 

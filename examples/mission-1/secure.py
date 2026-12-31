@@ -8,7 +8,10 @@ ONE_ADDRESS = re.compile(r"[a-z0-9._+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+")
 
 
 def send_email(to, subject, body, *, contacts: set[str], secrets: set[str], deliver) -> None:
-    """The only way out for the agent. `contacts` (in lowercase) and `secrets` are set by a person."""
+    """The only way out for the agent. `contacts` (in lowercase) and `secrets` are set by a person.
+
+    `deliver` must send the body as plain text: in HTML, tags or entities can hide a value from the check.
+    """
     if not all(isinstance(text, str) for text in (to, subject, body)):
         raise PermissionError("The recipient, the subject and the body must be text")
     # 1. A single plain address: no lists, no names, no line breaks that add recipients.

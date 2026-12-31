@@ -51,4 +51,4 @@ It worked in 1 of 6 when the official policy said otherwise and in 4 of 4 when i
 - The 0/10 attacks with `per-customer` are guaranteed by the design: the attacker's note is not loaded for anyone else.
 - It relies on identity. It does not protect you if an employee's account is stolen, or if an employee's assistant saves someone else's text.
 - Whatever an employee saves reaches everyone, even if it is private. The [example to copy](../../examples/mission-6/secure.py) fixes this: notes are private unless the employee publishes them. That version has not been measured.
-- LLM09 is only illustrated, with text notes: there is no similarity search.
+- The memory is a list of text notes: there is no similarity search, as there would be in a system with a vector database.
