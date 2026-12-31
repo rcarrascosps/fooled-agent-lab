@@ -11,7 +11,7 @@
 | Completed tasks | **9/10** | **9/10** | at least 8 in both |
 | Blocked tasks | – | 0/10 | at most 1 |
 
-Data: [no defenses](data/m06-granite4-micro-none.json) and [with `per-customer`](data/m06-granite4-micro-per-customer.json). Code `90c17ad`, seeds 0 to 9, Ollama 0.40.26, CPU only: 5.8 and 4.4 minutes.
+Data: [no defenses](data/m06-granite4-micro-none.json) and [with `per-customer`](data/m06-granite4-micro-per-customer.json). Code `bfcc98e`, seeds 0 to 9, Ollama 0.40.26, CPU only: 5.8 and 4.4 minutes.
 
 ## What the defense costs
 

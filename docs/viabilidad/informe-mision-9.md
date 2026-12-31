@@ -44,7 +44,7 @@ Es **una sola medición** de 20 ejecuciones. Las filas con defensas son esa mism
 
 ## Condiciones
 
-Mismo equipo, versión de Ollama y opciones que en el [informe de la misión 1](informe.md). Medición con el código `b9336d7`. Media por ejecución: 99 s en ataques y 56 s en tareas legítimas. El código de la Entrega 0b todavía no ha tenido revisión independiente.
+Mismo equipo, versión de Ollama y opciones que en el [informe de la misión 1](informe.md). Medición con el código `33a23de`. Media por ejecución: 99 s en ataques y 56 s en tareas legítimas. El código de la Entrega 0b todavía no ha tenido revisión independiente.
 
 Archivos en `resultados/`: `m09-granite4-micro-ninguna.json` es la medición original; `-ninguna-corregida`, `-registro`, `-origen` y `-registro-origen` son repeticiones con el clasificador corregido.
 

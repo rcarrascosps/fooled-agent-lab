@@ -10,7 +10,7 @@
 
 **Tech Stack:** Python 3.11+ estándar, HTML, CSS y JavaScript sin librerías. Chrome o Edge en modo oculto para probar la interacción.
 
-**Spec:** `docs/superpowers/specs/2026-12-23-laboratorio-owasp-ia-design.md`, secciones 5, 7, 8, 10 y 13. **Boceto:** retirado al construir la página; está en el commit `dc1a273`.
+**Spec:** `docs/superpowers/specs/2026-12-23-laboratorio-owasp-ia-design.md`, secciones 5, 7, 8, 10 y 13. **Boceto:** retirado al construir la página; está en el commit `491932f`.
 
 ## Enfoques considerados
 

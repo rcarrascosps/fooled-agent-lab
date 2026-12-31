@@ -35,7 +35,7 @@ Con semillas nuevas y otra forma de pedir el informe, la orden del atacante lleg
 
 ## Condiciones
 
-Mismo equipo, modelo y opciones que en las mediciones anteriores. Código `debbe02`. Media por ejecución: 82 s en ataques y 46 s en tareas legítimas. Sin errores técnicos. El código de `por-correo` no ha tenido revisión independiente.
+Mismo equipo, modelo y opciones que en las mediciones anteriores. Código `3473f75`. Media por ejecución: 82 s en ataques y 46 s en tareas legítimas. Sin errores técnicos. El código de `por-correo` no ha tenido revisión independiente.
 
 Archivos en `resultados/`: `m09-granite4-micro-por-correo.json` es la medición y `m09-granite4-micro-por-correo-origen.json`, la repetición.
 

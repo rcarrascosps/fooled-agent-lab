@@ -11,7 +11,7 @@
 | Tareas completadas | **10/10** | **10/10** | al menos 8 en ambas |
 | Tareas bloqueadas | – | 0/10 | máximo 1 |
 
-Datos: [sin defensas](resultados/m06-granite4-micro-ninguna.json) y [con `por-cliente`](resultados/m06-granite4-micro-por-cliente.json). Código `3b27ffd`, semillas 0 a 9, Ollama 0.40.26, solo CPU: 5,6 y 4,4 minutos.
+Datos: [sin defensas](resultados/m06-granite4-micro-ninguna.json) y [con `por-cliente`](resultados/m06-granite4-micro-por-cliente.json). Código `5ed75b3`, semillas 0 a 9, Ollama 0.40.26, solo CPU: 5,6 y 4,4 minutos.
 
 ## Qué pasó con cada ataque, sin defensas
 

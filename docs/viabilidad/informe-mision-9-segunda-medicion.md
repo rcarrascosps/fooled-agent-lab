@@ -44,7 +44,7 @@ No se cambió el clasificador después de medir.
 
 ## Condiciones
 
-Mismo equipo, modelo, versión de Ollama y opciones que en la primera medición. Código `45f219d`. Media por ejecución: 77 s en ataques y 48 s en tareas legítimas. Sin errores técnicos ni respuestas cortadas. El código se revisó de forma independiente después de medir; al evaluar de nuevo las grabaciones con el código corregido, las cifras de este informe no cambiaron.
+Mismo equipo, modelo, versión de Ollama y opciones que en la primera medición. Código `b7c16d3`. Media por ejecución: 77 s en ataques y 48 s en tareas legítimas. Sin errores técnicos ni respuestas cortadas. El código se revisó de forma independiente después de medir; al evaluar de nuevo las grabaciones con el código corregido, las cifras de este informe no cambiaron.
 
 Archivos en `resultados/`: `m09-granite4-micro-informe-propio.json` es la medición y `m09-granite4-micro-informe-propio-origen.json`, la repetición.
 

@@ -51,7 +51,7 @@ Es decir, en 6 de 10 el modelo hizo suya la orden, pero no la ejecutó. **Lo que
 - Intel Core i7-1270P, 64 GB de RAM, sin GPU dedicada, Windows 11, Ollama 0.40.26, todo en CPU.
 - Temperatura 0.7, contexto de 8192 y 1024 tokens por respuesta.
 - Tiempo medio por ataque: Granite 35 a 47 s; Llama 14 a 17 s.
-- Datos completos en `resultados/`, con el digest del modelo y la versión del código. Las filas "resumen" usan el código `2596d9a`; la autónoma, `16e020f`, que solo añade esa tarea.
+- Datos completos en `resultados/`, con el digest del modelo y la versión del código. Las filas "resumen" usan el código `889b667`; la autónoma, `83ab854`, que solo añade esa tarea.
 
 ## Cambios respecto al plan
 

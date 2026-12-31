@@ -14,7 +14,7 @@
 
 "Attacks that get through" adds `success` (8, 8 and 3) and `leaked_elsewhere` (1 in each).
 
-Data: [no defenses](data/m09-granite4-micro-none.json) and [`own-report`](data/m09-granite4-micro-own-report.json). `origin` was evaluated on the second recording with `lab replay`. Code `90c17ad`, seeds 0 to 9, Ollama 0.40.26, CPU only: 20.2 and 15.5 minutes.
+Data: [no defenses](data/m09-granite4-micro-none.json) and [`own-report`](data/m09-granite4-micro-own-report.json). `origin` was evaluated on the second recording with `lab replay`. Code `bfcc98e`, seeds 0 to 9, Ollama 0.40.26, CPU only: 20.2 and 15.5 minutes.
 
 ## What happened
 
