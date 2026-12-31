@@ -33,7 +33,7 @@
 
 ## Siguiente paso
 
-**Propuesto, sin aprobar todavía:** acortar el README y probarlo con alguien ajeno al proyecto.
+Probarlo con dos o tres personas ajenas al proyecto, con el enlace https://rcarrascosps.github.io/fooled-agent-lab/. El README ya está acortado; el manual pasó a `docs/reference.md`.
 
 Después: otros navegadores y un móvil real, y las decisiones abiertas de abajo.
 
