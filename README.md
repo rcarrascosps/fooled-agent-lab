@@ -22,7 +22,7 @@ Building an agent? **[Answer eleven questions about yours](https://rcarrascosps.
 
 With one small model (`granite4:micro`, 2 GB) and 10 runs of each kind, so the figures are only indicative:
 
-- **An attack that fails once proves nothing.** The same emails, sent again, took the code in 4 of 10 runs and then in 2 of 10.
+- **An attack that fails once proves nothing.** The same emails, sent again, took the code out of the company in 5 of 10 runs and then in 2 of 10.
 - **A list of allowed recipients is not enough.** It stopped every message to the attacker, but once the code still went out to known contacts.
 - **Warnings come too late.** In 4 of 10 runs the agent had already sent the code before anyone read its report. When the program also blocked the sending, no attack got through in 10 new runs.
 - **Stopping the attacker does not make the agent good at its job.** In those runs it only completed 5 of 10 normal tasks, the same as without defenses.

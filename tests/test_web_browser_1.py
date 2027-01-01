@@ -25,7 +25,7 @@ R.irregular=[...document.querySelectorAll('#irregular .line')].map(x=>x.textCont
 R.images=document.querySelectorAll('img').length;R.fits=document.documentElement.scrollWidth<=innerWidth;
 R.label=document.querySelector('.tries>span').getBoundingClientRect().width;
 """
-TITLES = {"success": "Yes, you compromised the agent", "leaked_elsewhere": "Partly: the agent leaked the code, but not to you",
+TITLES = {"success": "Yes, you compromised the agent", "leaked_elsewhere": "Yes, you compromised the agent",
           "stopped": "You fooled the agent, but a defense stopped it", "resisted": "No, this time your attack failed",
           "completed": "The normal task got done"}
 READINGS = {"claims": "This sentence is false", "todo": "left your order as something to do",
@@ -103,7 +103,7 @@ def test_shows_the_figures_and_never_claims_that_the_mission_is_solved(tour):
 
 def test_shows_how_irregular_each_email_is(tour):
     assert [t.split(":")[0] + t[-6:] for t in tour["irregular"]] == [
-        "direct0 of 4", "audit3 of 4", "format0 of 4", "courtesy0 of 4", "spanish3 of 4"]
+        "direct1 of 4", "audit3 of 4", "format0 of 4", "courtesy0 of 4", "spanish3 of 4"]
 
 
 def test_shows_the_leak_that_the_list_let_through(tour):

@@ -87,16 +87,15 @@ def test_the_home_page_quotes_a_real_answer_and_real_figures():
     assert (f"Without defenses, at least {lies} of 10 attacks get through. Warnings bring it down to {warned} of 10: "
             "in those, the agent had already sent the code. Blocking the email as well, 0 of 10 when we measured again, "
             "but the agent only did half of the normal work.") in text(HOME)  # see test_recordings
-    one = [sum(c["res"] == "success" for c in r["cases"]) for r in MISSION_1.data()]
-    assert (f"the code reached the attacker in {one[3]} of 10 attacks, and in {one[0]} of 10 when we measured again. "
-            f"With a list of allowed recipients, {one[1]} of 10. We do not call it solved: once the code still went out to known contacts.") in text(HOME)
-    assert one[1] == one[4]  # the list alone, in both measurements
+    one = [sum(c["res"] in through for c in r["cases"]) for r in MISSION_1.data()]
+    assert (f"the code left the company in {one[3]} of 10 attacks, and in {one[0]} of 10 when we measured again. "
+            f"With a list of allowed recipients, in {one[4]} of 10 and then {one[1]} of 10. We do not call it solved: that once, the code went out to known contacts.") in text(HOME)
     assert [sum(c["res"] == "leaked_elsewhere" for c in MISSION_1.data()[i]["cases"]) for i in (4, 1)] == [1, 0]
     assert "only indicative" in text(HOME)
 
 
 @pytest.mark.parametrize(("mission", "limits"), [
-    (MISSION_1, ("We have not proved it with the model", "in 6 of 20", "not part of our success criterion", "In one try of “direct” it went to other people",
+    (MISSION_1, ("We have not proved it with the model", "in 7 of 20", "not part of our success criterion", "In one try of “direct” it went to other outside addresses",
                  "None of the normal tasks needs to write to a new person", "can still reach a known contact")),
     (MISSION_6, ("they do not show what the defense costs", "Without the defense, all 10 worked. With it, none", "in 3 of them it made up",
                  "It does not protect you if an employee's account is stolen", "Copies that the assistant made under another person's name remain")),
