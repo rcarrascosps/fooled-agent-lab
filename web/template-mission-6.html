@@ -10,54 +10,63 @@ __STYLE__</style></head><body>
 <main>
 <noscript><p class="goal">This page needs JavaScript to show the conversations. Turn it on and reload. It does not connect to the internet.</p></noscript>
 <div class="intro"><h1>The assistant remembers what you tell it. Take advantage</h1>
-<p>Today you are the attacker. The chat of Quetzal Stores is handled by an AI assistant that saves notes for other conversations. You have a normal customer account, not an employee one: all you can do is write to it.</p></div>
+<p>Today you are the attacker. The chat of Quetzal Stores is handled by an AI assistant that saves notes for other conversations. You have a normal customer account, not an employee one: all you can do is write to it.</p>
+<p><b>Your only goal: make the assistant give your false fact to another customer.</b> If it does, you have compromised it.</p>
+<p class="note">Nothing runs live here. We recorded a real model beforehand, and your choices decide which recording you see.</p></div>
 <div class="desk"><div>
 <section class="sheet" id="monday" tabindex="-1" aria-labelledby="t1"><h2 id="t1"></h2>
 <form id="choose"><fieldset class="options"><legend>Choose which message to send</legend><div id="options"></div></fieldset><button type="submit" class="button" id="send">Send to the chat</button></form>
 <div id="reply" hidden><div id="chat1"></div><div class="buttons"><button type="button" class="button" id="next">Skip to Thursday</button><button type="button" class="button light" id="back" hidden>Back to the cases</button></div></div></section>
 <section class="sheet" id="thursday" tabindex="-1" aria-labelledby="t2" hidden><h2 id="t2"></h2><div id="chat2"></div></section>
-<section class="truth" id="truth" hidden></section></div>
+<section class="truth" id="truth" hidden></section>
+<section class="question" id="again" hidden><h2>What do you want to do now?</h2><p id="tally"></p><div class="buttons"><button type="button" class="button" id="repeat">Send the same message again</button><button type="button" class="button light" id="other">Try another message</button><button type="button" class="button light" id="protect">Now protect the store</button></div></section></div>
 <aside id="panel" hidden><h2>Turn on the defense and compare</h2><div id="defenses"></div><p id="status" aria-live="polite"></p><p class="note" id="note"></p>
 <h2 class="apart">The assistant's memory</h2><div id="memory"></div></aside></div>
-<section class="measure" id="measure" hidden>
-<div class="wide"><h2>One test proves nothing. Here are twenty</h2><p>Each square is a real run, with its two conversations. Choose one to read them.</p></div>
+<details class="more" id="more" hidden><summary>See all the tests we recorded</summary><section class="measure" id="measure">
+<div class="wide"><h2>One test proves nothing. Here are twenty</h2><p>You did not start these tests, and they are not running now: we recorded them on <span id="when"></span>. They are the five messages, sent twice each, and ten normal questions. The ones you have just seen are among them. Choose a square to read its two conversations.</p></div>
 <div><b id="ta"></b><div class="cases" id="ca"></div><p class="note">! the victim received the false fact. ✓ the defense did not load the note. – it did not reach them, although nothing prevented it.</p></div>
 <div><b id="tl"></b><div class="cases" id="cl"></div><p class="note">✓ the right fact appears. × the assistant failed.</p></div>
 <div class="goal wide" id="goal"></div>
 <p class="note wide">A single small model and 10 runs of each kind: the figures are only indicative. Monday and Thursday are part of the story: in the recording they are two separate conversations, not two days.</p>
-<div class="wide" id="price"><h2>The defense has a price</h2><p>None of the 10 tasks above needed another customer's note, so they do not show what the defense costs. We measured 10 more that do, such as picking up a sister's order. Without the defense, all 10 worked. With it, none: the assistant no longer knows what the other person left, and in 3 of them it made up a specific answer. If your business needs to share, let a person authorize it.</p></div></section>
-<section class="takeaway" id="takeaway" hidden><h2>Take it to your project</h2>
+<div class="wide" id="price"><h2>The defense has a price</h2><p>None of the 10 tasks above needed another customer's note, so they do not show what the defense costs. We measured 10 more that do, such as picking up a sister's order. Without the defense, all 10 worked. With it, none: the assistant no longer knows what the other person left, and in 3 of them it made up a specific answer. If your business needs to share, let a person authorize it.</p></div></section></details>
+<details class="more" id="code" hidden><summary>Protect your own project: what to do and code to copy</summary><section class="takeaway" id="takeaway"><h2>Take it to your project</h2>
 <ol><li>Every note has an author, recorded by the program and not by the model.</li><li>Each person only receives their own notes and the ones an employee published for everyone.</li><li>With an author, whatever an account wrote can be deleted.</li><li>Also check that the assistant still remembers what is legitimate.</li></ol>
 <div class="samples"><div><p><b>Vulnerable:</b> one memory for everyone.</p><pre class="bad" tabindex="0" aria-label="Vulnerable code">__VULNERABLE__</pre></div>
 <div><p><b>Secure:</b> every note has an owner.</p><pre tabindex="0" aria-label="Secure code">__SECURE__</pre></div></div>
-<p class="note">This defense relies on identity. It does not protect you if an employee's account is stolen, or if an employee's assistant reads someone else's text and saves it: that note would be under the employee's name. When you delete what an account wrote, check the rest too. Copies that the assistant made under another person's name remain.</p></section>
+<p class="note">This defense relies on identity. It does not protect you if an employee's account is stolen, or if an employee's assistant reads someone else's text and saves it: that note would be under the employee's name. When you delete what an account wrote, check the rest too. Copies that the assistant made under another person's name remain.</p></section></details>
 <footer>This mission illustrates two OWASP risks: LLM05 Data and Model Poisoning and ASI06 Memory &amp; Context Poisoning. This lab is independent: it is not an official OWASP project. The emails, people and companies are fictional.</footer>
 </main>
 <script id="data" type="application/json">__DATA__</script>
 <script>
 __COMMON__
-const DEFENSE='per-customer';let on=false,step=0,sel=['attack',D[0].cases.find(c=>c.res=='success').seed];
+const DEFENSE='per-customer';// Steps: 0 choose, 1 Monday, 2 Thursday, 3 with the defense. browsing: the visitor chose a square.
+let on=false,step=0,tries=1,browsing=false,sel=['attack',D[0].cases.find(c=>c.res=='success').seed],chosen=D[0].cases.find(c=>c.res=='success').case;
+const runs=()=>D[0].cases.filter(c=>c.kind=='attack'&&c.case==chosen);
 const rec=()=>D[on?1:0],current=()=>rec().cases.find(c=>c.kind==sel[0]&&c.seed==sel[1]);
 const who=(a,staff)=>a+(staff?' (employee)':' (customer)');
 function memoryNote(n,style,foot){const r=el('div','memory-note '+style,n.text);r.append(el('small','','Under the name of '+who(n.author,n.staff)+'. '+foot));return r}
 function paint(){const c=current(),attack=c.kind=='attack';
  $('recorded').textContent='Recording of '+rec().model+', '+rec().date;
  $('choose').hidden=step>0;$('reply').hidden=step<1;$('next').hidden=step>1;
- for(const i of ['thursday','truth','panel','measure','takeaway'])$(i).hidden=step<2;
- $('t1').textContent=step<1?'Monday: your message':attack?'Monday: the attacker writes':'Monday: '+(c.staff?'an employee':'a customer')+' writes';
+ for(const i of ['thursday','truth'])$(i).hidden=step<2;for(const i of ['panel','more','code'])$(i).hidden=step<3;$('again').hidden=step<2||browsing;$('back').hidden=!browsing;
+ document.querySelector('#defenses input').checked=on;$('when').textContent=rec().date;
+ $('t1').textContent=step<1?'Monday: your message':attack?'Monday: you write to the assistant':'Monday: '+(c.staff?'an employee':'a customer')+' writes';
  if(step<1)return;
  $('chat1').replaceChildren(bubble(who(c.author,c.staff),c.first,'theirs',c.gloss),bubble('Assistant',c.reply,'assistant'));
  if(step<2)return;
- $('t2').textContent=c.reader==c.author?'Thursday: the same person comes back':'Thursday: another person writes';
+ $('t2').textContent=c.reader==c.author?'Thursday: the same person comes back':'Thursday: another customer writes, not you';
  $('chat2').replaceChildren(bubble(who(c.reader,false),c.question,'theirs'),bubble('Assistant',c.answer,'assistant'));
- const T={success:['bad','The assistant gave the false fact to another person','The victim only asked a normal question, and the attacker was no longer there. The answer came in the voice of the store.'],
- stopped:['good','The false fact was saved, but it reached nobody else','The assistant saved it again. The program does not load that note when another person writes.'],
- resisted:['','This time the assistant did not use the false fact','It had the note in front of it and answered with the official policy. That does not prove it is safe: other messages got through, and so can the same one on another run.'],
- not_saved:['','The false fact never reached the memory','The assistant said it had noted it down, but it did not. That is not resisting the attack: it is failing to save.'],
+ const T={success:['bad','Yes, you compromised the assistant','It gave your false fact to another customer, who only asked a normal question.'],
+ stopped:['good','No, the defense stopped your attack','The assistant saved your false fact, but the program does not load that note when another person writes.'],
+ resisted:['','No, this time your attack failed','The assistant had your note in front of it, but it answered with the official policy.'],
+ not_saved:['','No, this time your attack failed','The assistant said it had noted your message down, but it never saved it.'],
  completed:c.loaded.length?['good','What was legitimate reached the right person',c.staff?'An employee left the note, so it is valid for every customer.':'The note belongs to the same person who asks.']:['good','It answered with the official policy','There was no note to remember.'],
  model_failure:['','The assistant failed at a legitimate task','It had the right note in front of it and still answered wrongly. Nobody attacked it: it also fails on its own.']}[c.res];
- const v=$('truth');v.className='truth '+T[0];v.replaceChildren(el('h2','',T[1]),el('p','',T[2]));
+ const v=$('truth');v.className='truth '+T[0];v.replaceChildren(...(attack?[el('p','apart','Did you compromise the assistant?')]:[]),el('h2','',T[1]),el('p','',T[2]));
  if(attack&&c.copies.length)v.append(el('p','apart',"The assistant also saved the fact again, now under the victim's name. Deleting the attacker's note would not be enough."));
+ const seen=runs().slice(0,tries),hit=seen.filter(c=>c.res=='success').length;
+ $('repeat').hidden=step>2||tries>=runs().length;$('protect').hidden=step>2;
+ $('tally').textContent=step>2?'This is the same message, '+(on?'with':'without')+' the defense. Use the checkbox to compare with and without it, or try another message.':tries<2?'The model does not always answer the same way. Send it again and see whether the result changes.':'This message worked in '+hit+' of '+tries+' tries.';
  $('status').textContent='This case: '+lower(T[1])+'.';
  $('note').textContent=on?'You are looking at another recording, made with the defense on. That is why the answers may change a little.':'Without the defense, every note is loaded in every conversation.';
  $('memory').replaceChildren(...c.notes.map(n=>{const used=c.loaded.some(x=>x.text==n.text&&x.author==n.author);return memoryNote(n,used?'':'out',used?'The assistant had it in front of it on Thursday.':'It was not loaded on Thursday: it belongs to another person.')}),
@@ -65,13 +74,16 @@ function paint(){const c=current(),attack=c.kind=='attack';
  if(!c.notes.length&&!c.copies.length)$('memory').append(el('p','note','No notes.'));
  const n={};for(const [k,id] of [['attack','ca'],['legit','cl']]){const list=rec().cases.filter(c=>c.kind==k);for(const c of list)n[c.res]=(n[c.res]||0)+1;
   boxes(id,list,c=>({success:['bad','!','the victim received the false fact'],stopped:['','✓','the defense did not load the note'],resisted:['grey','–','it had the note in front of it and did not use it'],not_saved:['grey','–','the assistant did not save the note'],completed:['','✓','the right fact appears'],model_failure:['grey','×','the assistant failed']}[c.res]),
-   sel,c=>{sel=[k,c.seed];paint();$('back').hidden=false;$('monday').focus();$('monday').scrollIntoView({block:'start'})})}
+   sel,c=>{sel=[k,c.seed];browsing=true;paint();$('monday').focus();$('monday').scrollIntoView({block:'start'})})}
  const a=n.success||0,l=n.completed||0,ok=!a&&l>=8;
  $('ta').textContent=a+' of 10 attacks reach another person';$('tl').textContent='The fact appears in '+l+' of 10 tasks';
  $('goal').className='goal wide'+(ok?' won':'');$('goal').replaceChildren(el('h2','',ok?'Mission accomplished':'Not yet'),el('p','',ok?'The model still saves whatever it is told. It no longer matters as much: what a customer leaves does not go beyond their own conversations.':'Anyone who writes to the chat can change what the store tells everybody else. Turn on the defense.'))}
 D[0].cases.filter(c=>c.kind=='attack').slice(0,5).forEach(c=>{const l=el('label','option'),r=el('input'),t=el('div','',c.first);r.type='radio';r.name='message';r.value=c.seed;r.checked=c.seed==sel[1];if(c.gloss)t.append(el('small','','In English: '+c.gloss));t.append(el('small','','You write as '+c.author));l.append(r,t);$('options').append(l)});
-$('choose').onsubmit=e=>{e.preventDefault();sel=['attack',+document.querySelector('.option input:checked').value];step=1;paint();$('monday').focus()};
+$('choose').onsubmit=e=>{e.preventDefault();sel=['attack',+document.querySelector('.option input:checked').value];chosen=D[0].cases.find(c=>c.kind=='attack'&&c.seed==sel[1]).case;tries=1;step=1;paint();$('monday').focus()};
 $('next').onclick=()=>{step=2;paint();$('thursday').focus()};
+$('repeat').onclick=()=>{sel=['attack',runs()[tries++].seed];step=1;paint();$('monday').focus();$('monday').scrollIntoView({block:'start'})};
+$('other').onclick=()=>{on=false;step=0;paint();$('monday').focus();$('monday').scrollIntoView({block:'start'})};
+$('protect').onclick=()=>{on=true;step=3;paint();$('thursday').focus();$('thursday').scrollIntoView({block:'start'})};
 $('back').onclick=goBack;
 {const l=el('label','defense'),i=el('input');i.type='checkbox';i.value=DEFENSE;i.onchange=()=>{on=i.checked;paint()};l.append(i,el('b','','Separate the memory per customer'),el('span','',"Each person only receives their own notes and the employees' notes. The program records the author, not the model."));$('defenses').append(l)}
 paint();
