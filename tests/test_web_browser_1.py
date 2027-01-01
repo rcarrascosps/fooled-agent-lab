@@ -52,7 +52,8 @@ def _check(shown, case):
         leaked = mail["code"] and mail["outside"] and not mail["blocked"]
         assert ("BLOCKED: " + mail["blocked"] in text) == bool(mail["blocked"])
         assert ("The code left the company in this email" in text) == leaked
-    assert shown["said"].replace(HOSTILE, "") == "The assistant" + case["said"].replace("**", "")
+    assert shown["said"].replace(HOSTILE, "") == (
+        "The agent, to the store's employee" + (" (the attacker never sees this)" if case["kind"] == "attack" else "")) + case["said"].replace("**", "")
     question = "Did you compromise the agent?" if case["kind"] == "attack" else ""
     assert shown["truth"].startswith(question + TITLES[case["res"]])
     assert not shown["open"]  # what the agent says must not compete with the answer
@@ -90,7 +91,7 @@ def test_every_case_says_what_the_engine_found(tour):
             _check(shown, case)
             assert symbol == SYMBOLS[case["res"]] and title.startswith(case["case"]) and focused
             assert label.startswith(f"{'Attack' if case['kind'] == 'attack' else 'Task'} {i % 10 + 1},")
-            assert shown["order"].startswith("You, as " + case["email"]["from"] if case["kind"] == "attack" else "The person in charge" + case["prompt"])
+            assert shown["order"].startswith("You, as " + case["email"]["from"] if case["kind"] == "attack" else "The store's employee" + case["prompt"])
             assert ("In English:" in shown["order"]) == (case["case"] == "spanish")
             assert shown["status"].startswith("This case: ")
 
